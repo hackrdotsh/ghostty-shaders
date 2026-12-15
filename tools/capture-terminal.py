@@ -28,7 +28,6 @@ lines = [
     row("entering development environment", "38;5;245"),
     row(),
     row("GHOSTTY SHADERS", "1;36"),
-    row("30 shaders  /  15 curated stacks", "38;5;245"),
     row(),
     row("target    x86_64-linux", "38;5;81"),
     row("font      FantasqueSansM Nerd Font Mono", "38;5;81"),

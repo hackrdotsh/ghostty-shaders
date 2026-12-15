@@ -46,6 +46,7 @@
     {"shaders": ["shoal", "tape-deck"], "description": "Swimming fish with slight analog color trails. Freeze Tape Deck separately with speed = 0.0 to let only the fish move."},
     {"shaders": ["patchwork", "risograph"], "description": "Static textile blocks with warm paper grain and slightly misaligned ink plates."},
     {"shaders": ["interchange", "risograph"], "description": "A printed transit map with moving trains."},
-    {"shaders": ["last-train", "cursor_blaze", "afterglow"], "description": "A stationary landscape with animation concentrated on cursor movement."}
+    {"shaders": ["last-train", "cursor_blaze", "afterglow"], "description": "A stationary landscape with animation concentrated on cursor movement."},
+    {"shaders": ["firefly", "cursor_prism", "bettercrt"], "description": "Fireflies drift between the trees, a rainbow springs across cursor jumps, and BetterCRT bends the whole scene into a softly scanned screen."}
   ]
 }

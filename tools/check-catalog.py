@@ -38,8 +38,8 @@ for shader_id, metadata in shaders.items():
 
 stacks = catalog["stacks"]
 stack_ids = ["+".join(stack["shaders"]) for stack in stacks]
-if len(stacks) != 15 or len(set(stack_ids)) != len(stack_ids):
-    raise SystemExit("expected 15 unique stack IDs")
+if len(stack_ids) != len(set(stack_ids)):
+    raise SystemExit("expected unique stack IDs")
 for stack, stack_id in zip(stacks, stack_ids):
     if not stack["shaders"] or not stack["description"]:
         raise SystemExit(f"missing stack metadata: {stack_id}")

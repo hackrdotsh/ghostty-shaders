@@ -14,6 +14,7 @@ with flakes enabled. From the repository root:
 
 ```sh
 nix run . -- survey afterglow
+nix run . -- firefly cursor_prism bettercrt
 nix run .#preview -- ./shaders/displays/bettercrt.glsl
 nix run .#preview -- --list
 nix run .#preview -- --help
