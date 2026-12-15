@@ -257,7 +257,15 @@ function setupControls() {
     });
   }
   for (const button of document.querySelectorAll("[data-theme-choice]")) {
-    button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
+    button.addEventListener("click", () => {
+      const theme = button.dataset.themeChoice;
+      if (theme === currentTheme) return;
+      if (document.startViewTransition && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        document.startViewTransition(() => setTheme(theme));
+      } else {
+        setTheme(theme);
+      }
+    });
   }
   range.addEventListener("input", updateComparison);
   document.querySelector("#back-to-gallery").addEventListener("click", () => {

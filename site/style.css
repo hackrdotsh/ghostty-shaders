@@ -272,6 +272,31 @@ input::placeholder {
   opacity: 1;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+  }
+
+  .capture img {
+    transition: opacity 180ms ease-out;
+  }
+
+  .card {
+    transition: border-color 160ms, box-shadow 160ms, translate 160ms;
+  }
+
+  button {
+    transition: border-color 150ms, background-color 150ms, color 150ms;
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      translate: 0 -2px;
+    }
+  }
+}
+
 .card-copy {
   padding: 16px 18px 18px;
 }
