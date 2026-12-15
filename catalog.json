@@ -32,19 +32,19 @@
     "tape-deck": {"title": "Tape Deck", "category": "filters", "description": "Analog color delay and rolling grain.", "animated": true}
   },
   "stacks": [
-    {"shaders": ["night-watch", "afterglow"], "description": "A warm lighthouse beam and soft halo."},
-    {"shaders": ["silk", "vector-glass"], "description": "Fine moving ribbons with a storage-tube glow."},
-    {"shaders": ["firefly", "afterglow"], "description": "Small lights drift through the space around the prompt."},
+    {"shaders": ["night-watch", "afterglow"], "description": "A warm lighthouse beam and a soft halo. The scanlines bow slightly while the letters stay straight."},
+    {"shaders": ["silk", "vector-glass"], "description": "Fine moving ribbons with a storage-tube glow. Try lowering Silk's strength to 0.5 for a dense editor layout."},
+    {"shaders": ["firefly", "afterglow"], "description": "The trees stay near the bottom. Small lights drift through the space around the prompt."},
     {"shaders": ["lily-pond", "pocket"], "description": "Water rings behind a green LCD with raised lettering."},
-    {"shaders": ["survey", "afterglow"], "description": "Subtle contours and a glow around high-contrast edges."},
+    {"shaders": ["survey", "afterglow"], "description": "Subtle contours and a glow around high-contrast edges. Compare the shape of the text with the curved version below."},
     {"shaders": ["survey", "bettercrt"], "description": "Bends the map and text together like a curved monitor."},
     {"shaders": ["orrery", "bettercrt"], "description": "A mechanical planetarium viewed through curved glass."},
     {"shaders": ["outrun", "aperture"], "description": "A moving wireframe road and vertical RGB strips."},
-    {"shaders": ["last-train", "bettercrt"], "description": "Pixel hills with horizontal scanlines; both layers are static."},
-    {"shaders": ["terrazzo", "aperture"], "description": "A stationary geometric pattern behind a fine phosphor grille."},
-    {"shaders": ["late-shift", "low-bit"], "description": "Ordered dithering limits the evening sky's palette."},
-    {"shaders": ["shoal", "tape-deck"], "description": "Swimming fish with slight analog color trails."},
-    {"shaders": ["patchwork", "risograph"], "description": "Static textile blocks with warm paper grain and offset inks."},
+    {"shaders": ["last-train", "bettercrt"], "description": "Pixel hills with horizontal scanlines. Both layers are static, so you can turn off continuous redraws."},
+    {"shaders": ["terrazzo", "aperture"], "description": "A stationary geometric pattern behind a fine phosphor grille. Another option for a fully static setup."},
+    {"shaders": ["late-shift", "low-bit"], "description": "Ordered dithering gives the evening sky a limited palette while keeping the little office windows distinct."},
+    {"shaders": ["shoal", "tape-deck"], "description": "Swimming fish with slight analog color trails. Freeze Tape Deck separately with speed = 0.0 to let only the fish move."},
+    {"shaders": ["patchwork", "risograph"], "description": "Static textile blocks with warm paper grain and slightly misaligned ink plates."},
     {"shaders": ["interchange", "risograph"], "description": "A printed transit map with moving trains."},
     {"shaders": ["last-train", "cursor_blaze", "afterglow"], "description": "A stationary landscape with animation concentrated on cursor movement."}
   ]

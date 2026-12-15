@@ -1,6 +1,7 @@
 # Ghostty Shaders
 
-Pick a shader below, or [browse 16 tested combinations](Stacks.md). Start with
+[Build the comparison gallery](#build-the-gallery) to browse individual shaders
+and ordered stacks in dark and light themes. Start with
 `survey afterglow` for a subtle moving map, or `last-train bettercrt` for a
 static pixel landscape on a curved screen.
 
@@ -8,7 +9,8 @@ static pixel landscape on a curved screen.
 
 ## Try a shader
 
-Use Ghostty 1.4 or newer. From this checkout:
+Use Ghostty 1.4 or newer. The flake targets `x86_64-linux` and requires Nix
+with flakes enabled. From the repository root:
 
 ```sh
 nix run . -- survey afterglow
@@ -26,11 +28,45 @@ changes it.
 **Upgrading from the flat layout?** If your config points into this checkout,
 update shader paths to `shaders/<category>/<name>.glsl`.
 
-If Nix manages your config, run `nix run .#preview -- survey bettercrt` to try
-a stack, then update your declaration when you update the source pin.
+Start with a background so it sees the original theme colors. Add a cursor
+trail before the final display effect so the trail gets the same treatment
+as the text. Keep one display effect for sharper small type.
 
-For manual installation, copy the files you want into `~/.config/ghostty/shaders/`
-and add one line per shader in application order:
+### Home Manager
+
+Once the flake is published, add
+`inputs.ghostty-shaders.url = "github:axiom/ghostty-shaders";` to your flake.
+Pass `inputs` through `extraSpecialArgs` to your Home Manager module:
+
+```nix
+{ inputs, pkgs, ... }:
+let
+  shaders = inputs.ghostty-shaders.packages.${pkgs.stdenv.hostPlatform.system}.shaders;
+in {
+  programs.ghostty = {
+    enable = true;
+    settings.custom-shader = [
+      "${shaders}/survey.glsl"
+      "${shaders}/afterglow.glsl"
+    ];
+  };
+}
+```
+
+`nix build .#shaders` produces a **flat package** (`result/survey.glsl`).
+The **source tree** groups files by category (`shaders/backgrounds/survey.glsl`).
+Change your module and rebuild rather than editing a generated config.
+
+### Manual installation
+
+Build the flat package, then copy the files you want into
+`~/.config/ghostty/shaders/` and add one line per shader in application order:
+
+```sh
+nix build .#shaders
+mkdir -p ~/.config/ghostty/shaders
+cp result/survey.glsl result/afterglow.glsl ~/.config/ghostty/shaders/
+```
 
 ```ini
 custom-shader = ~/.config/ghostty/shaders/survey.glsl
@@ -122,5 +158,38 @@ nix build .#gallery                       # reproducible full gallery in the Nix
 Each capture uses a private Xvfb display, bundled fonts and software rendering.
 No desktop display, host Ghostty config or personal terminal content is used.
 
-Register shader metadata in `catalog.json` and document stack recipes in
-[Stacks.md](Stacks.md). The capture tool derives its gallery from the catalog.
+## Build the gallery
+
+```sh
+nix build .#site
+nix develop --command python3 -m http.server 8000 --bind 127.0.0.1 --directory result
+```
+
+Open the [local gallery](http://127.0.0.1:8000/). Serve the built `result/` or
+`dist/`, not the source-only `site/` directory: the build adds the catalog,
+captures, shader downloads and licenses alongside the HTML. `result` is a link
+into the Nix store.
+For a portable copy, create a clean `dist/` directory and run:
+
+```sh
+nix build .#site
+mkdir -p dist && cp -RL result/. dist/
+nix develop --command python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+GitHub Actions runs the checks and saves `dist` as a downloadable artifact on
+pull requests, pushes to `main` and manual runs. Cloudflare Pages Direct Upload
+is planned; the workflow does not deploy.
+
+## Contributing
+
+1. Give each shader a unique filename under `shaders/<category>/`. Preserve
+   attribution and document source terms in [CREDITS.md](CREDITS.md).
+2. Add metadata and ordered stack recipes to [catalog.json](catalog.json).
+   Preview the shader and check its captures against both themes.
+3. Run `nix flake check` and build the gallery. Keep generated captures and
+   `dist/` out of version control.
+
+Original contributions are dedicated under [CC0 1.0](LICENSE-CC0.txt) to the
+extent rights are held. See [third-party terms and unresolved permissions](CREDITS.md)
+for BetterCRT and Cursor Blaze.
