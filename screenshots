@@ -54,8 +54,14 @@ def render(recipe):
             env = dict(os.environ, DISPLAY=":" + display, GDK_BACKEND="x11",
                        GTK_A11Y="none", LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="8" if crt else "2",
                        XDG_CONFIG_HOME=tmp, DBUS_SESSION_BUS_ADDRESS=f"unix:path={tmp}/no-bus",
-                       LABEL=recipe.replace("+", " + "), DELAY=delay, TRAIL_DELAY="0.03" if crt else "0.045",
-                       CURSOR="yes" if "cursors" in categories else "no")
+                        LABEL=recipe.replace("+", " + "), DELAY=delay, TRAIL_DELAY="0.03" if crt else "0.045",
+                        CURSOR="yes" if "cursors" in categories else "no")
+            # Catch moving details mid-flight and sequential trails fully drawn.
+            for name, seconds in {"cursor_liftoff": "0.12", "cursor_zipper": "0.11",
+                                  "cursor_pawprints": "0.13", "cursor_score": "0.13",
+                                  "cursor_sakura": "0.17"}.items():
+                if name in recipe:
+                    env["TRAIL_DELAY"] = seconds
             shots = []
             for theme in themes:
                 shot = Path(tmp) / f"{theme}.png"

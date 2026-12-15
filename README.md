@@ -110,11 +110,24 @@ the text considerably; use `preview` to try them first.
 Captured during a jump from the prompt toward the bottom right. Keep shader
 animation enabled for trails. Put `in-game-crt-cursor` before `in-game-crt`.
 
+Helix, Liftoff, Pawprints, Portals, Prism, Sakura, Score and Zipper stay quiet
+while you type. They trigger on a single jump of roughly six columns or
+three rows in any direction. Adjust
+`MIN_JUMP` at the top of each shader to change the distance in line heights.
+
 | Shader | Dark / light |
 | --- | --- |
 | [auto-tracking-spotlight](shaders/cursors/auto-tracking-spotlight.glsl) | ![Tracking spotlight](previews/auto-tracking-spotlight.png) |
 | [cursor_blaze](shaders/cursors/cursor_blaze.glsl) | ![Cursor blaze](previews/cursor_blaze.png) |
+| [cursor_helix](shaders/cursors/cursor_helix.glsl) · A beaded double helix twists and unwinds | ![Helix](previews/cursor_helix.png) |
+| [cursor_liftoff](shaders/cursors/cursor_liftoff.glsl) · A pixel rocket scatters glowing embers | ![Liftoff](previews/cursor_liftoff.png) |
 | [cursor_lightning](shaders/cursors/cursor_lightning.glsl) | ![Cursor lightning](previews/cursor_lightning.png) |
+| [cursor_pawprints](shaders/cursors/cursor_pawprints.glsl) · Tiny cat tracks appear one paw at a time | ![Pawprints](previews/cursor_pawprints.png) |
+| [cursor_portals](shaders/cursors/cursor_portals.glsl) · Twin rings close at departure and arrival | ![Portals](previews/cursor_portals.png) |
+| [cursor_prism](shaders/cursors/cursor_prism.glsl) · A rainbow springs across the gap with golden stars | ![Prism](previews/cursor_prism.png) |
+| [cursor_sakura](shaders/cursors/cursor_sakura.glsl) · Cherry blossoms unfurl along a branch and drift away | ![Sakura](previews/cursor_sakura.png) |
+| [cursor_score](shaders/cursors/cursor_score.glsl) · Each jump writes a new melody on a rippling staff | ![Score](previews/cursor_score.png) |
+| [cursor_zipper](shaders/cursors/cursor_zipper.glsl) · A brass pull unzips the terminal | ![Zipper](previews/cursor_zipper.png) |
 | [in-game-crt-cursor](shaders/cursors/in-game-crt-cursor.glsl) | ![In-game cursor](previews/in-game-crt-cursor.png) |
 | [smear_cursor_blocks](shaders/cursors/smear_cursor_blocks.glsl) | ![Block smear](previews/smear_cursor_blocks.png) |
 
