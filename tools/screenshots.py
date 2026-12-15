@@ -19,6 +19,7 @@ CURSOR_DELAYS = {
     "cursor_pawprints": "0.13",
     "cursor_score": "0.13",
     "cursor_sakura": "0.17",
+    "cursor_santa": "0.29",
 }
 
 

@@ -24,8 +24,8 @@ for path in files:
     if path.stem in by_id:
         raise SystemExit(f"duplicate shader basename: {path.stem}")
     by_id[path.stem] = path
-if len(shaders) != 30 or set(shaders) != set(by_id):
-    raise SystemExit("catalog shader IDs do not match the 30 shader files")
+if not shaders or set(shaders) != set(by_id):
+    raise SystemExit("catalog shader IDs do not match the shader files")
 
 categories = {"backgrounds", "cursors", "displays", "filters"}
 for shader_id, metadata in shaders.items():
