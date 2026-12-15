@@ -9,24 +9,19 @@ GHOSTTY_CONFIG="${GHOSTTY_CONFIG:-$HOME/.config/ghostty/config}"
 
 # ---------- Shader discovery ----------
 
+declare -A shader_paths
+for file in "$SCRIPT_DIR"/shaders/*/*.glsl; do
+    [[ -f "$file" ]] || continue
+    name="${file##*/}"
+    if [[ -n "${shader_paths[$name]+x}" ]]; then
+        echo "Duplicate shader name: $name" >&2
+        exit 1
+    fi
+    shader_paths["$name"]="$file"
+done
+
 discover_shaders() {
-    local shaders=()
-    # .glsl files
-    for f in "$SCRIPT_DIR"/*.glsl; do
-        [[ -f "$f" ]] && shaders+=("$(basename "$f")")
-    done
-    # Extensionless files containing mainImage (e.g. auto-tracking-spotlight)
-    for f in "$SCRIPT_DIR"/*; do
-        [[ -f "$f" ]] || continue
-        local name
-        name="$(basename "$f")"
-        # Skip .glsl (already found), skip dotfiles, skip known non-shaders
-        [[ "$name" == *.* ]] && continue
-        if grep -q 'mainImage' "$f" 2>/dev/null; then
-            shaders+=("$name")
-        fi
-    done
-    printf '%s\n' "${shaders[@]}" | sort
+    printf '%s\n' "${!shader_paths[@]}" | sort
 }
 
 # ---------- Config helpers ----------
@@ -47,12 +42,7 @@ get_current_shaders() {
     if [[ ! -f "$GHOSTTY_CONFIG" ]]; then
         return
     fi
-    grep '^custom-shader' "$GHOSTTY_CONFIG" | sed 's/^custom-shader[[:space:]]*=[[:space:]]*//' || true
-}
-
-# Return only the last custom-shader path (backward compat wrapper).
-get_current_shader() {
-    get_current_shaders | tail -1
+    sed -n 's/^[[:space:]]*custom-shader[[:space:]]*=[[:space:]]*//p' "$GHOSTTY_CONFIG" | sed '/^$/d'
 }
 
 # Atomically update the config: remove all custom-shader lines, append new ones.
@@ -63,11 +53,8 @@ update_config() {
     local tmpfile
     tmpfile="$(dirname "$GHOSTTY_CONFIG")/.config.tmp.$$"
 
-    # Remove existing custom-shader lines
-    grep -v '^custom-shader' "$GHOSTTY_CONFIG" > "$tmpfile" || true
-
-    # Remove trailing blank lines from temp file, then ensure single trailing newline
-    sed -i '' -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$tmpfile" 2>/dev/null || true
+    # Keep related settings such as custom-shader-animation.
+    sed '/^[[:space:]]*custom-shader[[:space:]]*=/d' "$GHOSTTY_CONFIG" > "$tmpfile"
     # Ensure file ends with newline
     if [[ -s "$tmpfile" ]] && [[ "$(tail -c 1 "$tmpfile" | wc -l)" -eq 0 ]]; then
         echo "" >> "$tmpfile"
@@ -86,72 +73,26 @@ update_config() {
 # ---------- Name resolution ----------
 
 resolve_shader() {
-    local input="$1"
-    local shaders
-    shaders="$(discover_shaders)"
-
-    # 1. Exact filename match
-    if echo "$shaders" | grep -qx "$input"; then
-        echo "$input"
+    local input="${1,,}" name lower
+    input="${input%.glsl}"
+    local prefixes=() matches=()
+    for name in "${!shader_paths[@]}"; do
+        lower="${name,,}"
+        if [[ "$lower" == "$input.glsl" ]]; then
+            echo "$name"
+            return
+        elif [[ "$lower" == "$input"* ]]; then
+            prefixes+=("$name")
+        elif [[ "$lower" == *"$input"* ]]; then
+            matches+=("$name")
+        fi
+    done
+    if (( ${#prefixes[@]} )); then matches=("${prefixes[@]}"); fi
+    if (( ${#matches[@]} == 1 )); then
+        echo "${matches[0]}"
         return
-    fi
-
-    # 2. Append .glsl
-    if echo "$shaders" | grep -qx "${input}.glsl"; then
-        echo "${input}.glsl"
-        return
-    fi
-
-    # 3. Case-insensitive exact match
-    local ci_match
-    ci_match="$(echo "$shaders" | grep -ix "$input" || true)"
-    if [[ -n "$ci_match" ]]; then
-        local count
-        count="$(echo "$ci_match" | wc -l | tr -d ' ')"
-        if [[ "$count" -eq 1 ]]; then
-            echo "$ci_match"
-            return
-        fi
-    fi
-
-    # 3b. Case-insensitive with .glsl appended
-    ci_match="$(echo "$shaders" | grep -ix "${input}.glsl" || true)"
-    if [[ -n "$ci_match" ]]; then
-        local count
-        count="$(echo "$ci_match" | wc -l | tr -d ' ')"
-        if [[ "$count" -eq 1 ]]; then
-            echo "$ci_match"
-            return
-        fi
-    fi
-
-    # 4. Prefix match (case-insensitive)
-    local prefix_matches
-    prefix_matches="$(echo "$shaders" | grep -i "^${input}" || true)"
-    if [[ -n "$prefix_matches" ]]; then
-        local count
-        count="$(echo "$prefix_matches" | wc -l | tr -d ' ')"
-        if [[ "$count" -eq 1 ]]; then
-            echo "$prefix_matches"
-            return
-        fi
-        echo "error:Ambiguous prefix match for '$input'. Matches:" >&2
-        echo "$prefix_matches" | sed 's/^/  /' >&2
-        return 1
-    fi
-
-    # 5. Substring match (case-insensitive)
-    local sub_matches
-    sub_matches="$(echo "$shaders" | grep -i "${input}" || true)"
-    if [[ -n "$sub_matches" ]]; then
-        local count
-        count="$(echo "$sub_matches" | wc -l | tr -d ' ')"
-        if [[ "$count" -eq 1 ]]; then
-            echo "$sub_matches"
-            return
-        fi
-        echo "error:Ambiguous substring match for '$input'. Matches:" >&2
-        echo "$sub_matches" | sed 's/^/  /' >&2
+    elif (( ${#matches[@]} > 1 )); then
+        echo "Ambiguous shader '$1': ${matches[*]}" >&2
         return 1
     fi
 
@@ -162,15 +103,8 @@ resolve_shader() {
 # ---------- Preview helper ----------
 
 preview_path() {
-    local shader_name="$1"
-    local base="${shader_name%.glsl}"
-    for ext in png jpg gif; do
-        if [[ -f "$SCRIPT_DIR/theme/${base}.${ext}" ]]; then
-            echo "$SCRIPT_DIR/theme/${base}.${ext}"
-            return
-        fi
-    done
-    echo ""
+    local file="$SCRIPT_DIR/previews/${1%.glsl}.png"
+    if [[ -f "$file" ]]; then echo "$file"; fi
 }
 
 # ---------- Interactive pickers ----------
@@ -227,10 +161,10 @@ fzf_pick_shaders() {
     fi
 
     local selections
-    selections="$(echo "$fzf_input" | fzf \
+    selections="$(echo "$fzf_input" | SHADER_ROOT="$SCRIPT_DIR/shaders" fzf \
         --multi \
         --no-sort \
-        --preview "head -30 '$SCRIPT_DIR/{1}' 2>/dev/null || echo 'No preview available'" \
+        --preview "head -30 \"\$SHADER_ROOT\"/*/{1}" \
         --header 'Tab: select/deselect  Ctrl-A: all  Ctrl-D: deselect all  Enter: confirm  Esc: cancel' \
         --layout=reverse \
         --border \
@@ -354,10 +288,12 @@ cmd_list() {
         else
             line="     $shader"
         fi
+        local category="${shader_paths[$shader]%/*}"
+        line="$line  [${category##*/}]"
         local preview
         preview="$(preview_path "$shader")"
         if [[ -n "$preview" ]]; then
-            line="$line  (preview: theme/$(basename "$preview"))"
+            line="$line  (preview: ${preview#"$SCRIPT_DIR/"})"
         fi
         echo "$line"
     done <<< "$shaders"
@@ -369,7 +305,10 @@ cmd_list() {
     fi
 }
 
-cmd_set() {
+cmd_set_or_preview() {
+    local mode="$1"
+    shift
+    local paths=() names=()
     if [[ $# -eq 0 ]]; then
         # Interactive picker mode
         local selections
@@ -380,11 +319,9 @@ cmd_set() {
         fi
 
         # Resolve and collect paths
-        local paths=()
-        local names=()
         while IFS= read -r name; do
             [[ -z "$name" ]] && continue
-            local abs_path="$SCRIPT_DIR/$name"
+            local abs_path="${shader_paths[$name]}"
             if [[ ! -f "$abs_path" ]]; then
                 echo "Warning: Shader file not found: $abs_path — skipping" >&2
                 continue
@@ -398,38 +335,24 @@ cmd_set() {
             return 1
         fi
 
-        update_config "${paths[@]}"
-
-        if [[ ${#names[@]} -eq 1 ]]; then
-            echo "Shader set to: ${names[0]}"
-            echo "  Path: ${paths[0]}"
-        else
-            echo "Shaders set (${#names[@]} in pipeline):"
-            local i=1
-            for name in "${names[@]}"; do
-                echo "  $i) $name"
-                ((i++))
-            done
-        fi
-        echo ""
-        echo "Press Cmd+Shift+, in Ghostty to reload config."
-        return
+    else
+        local arg resolved abs_path
+        for arg in "$@"; do
+            resolved="$(resolve_shader "$arg")" || return 1
+            abs_path="${shader_paths[$resolved]}"
+            if [[ ! -f "$abs_path" ]]; then
+                echo "Error: Shader file not found: $abs_path" >&2
+                return 1
+            fi
+            paths+=("$abs_path")
+            names+=("$resolved")
+        done
     fi
 
-    # Resolve all arguments
-    local paths=()
-    local names=()
-    for arg in "$@"; do
-        local resolved
-        resolved="$(resolve_shader "$arg")" || return 1
-        local abs_path="$SCRIPT_DIR/$resolved"
-        if [[ ! -f "$abs_path" ]]; then
-            echo "Error: Shader file not found: $abs_path" >&2
-            return 1
-        fi
-        paths+=("$abs_path")
-        names+=("$resolved")
-    done
+    if [[ "$mode" == preview ]]; then
+        # Clear inherited shaders before adding the preview pipeline.
+        exec ghostty --gtk-single-instance=false --custom-shader= "${paths[@]/#/--custom-shader=}"
+    fi
 
     update_config "${paths[@]}"
 
@@ -486,7 +409,7 @@ cmd_add() {
             echo "$resolved is already active — skipping"
             continue
         fi
-        local abs_path="$SCRIPT_DIR/$resolved"
+        local abs_path="${shader_paths[$resolved]}"
         if [[ ! -f "$abs_path" ]]; then
             echo "Error: Shader file not found: $abs_path" >&2
             return 1
@@ -575,6 +498,7 @@ Commands:
   list, ls                 List available shaders (active marked with *N)
   set                      Interactive shader picker (fzf multi-select)
   set <name> [name2 ...]   Set one or more shaders (replaces all existing)
+  preview [name ...]       Open Ghostty with selected shaders without editing config
   add <name> [name2 ...]   Append shader(s) to existing pipeline
   off, disable, none       Remove all shaders from config
   current, status          Show all active shaders in pipeline order
@@ -584,6 +508,7 @@ Examples:
   shader.sh set                      # interactive picker (fzf or fallback)
   shader.sh set crt                  # single shader (matches crt.glsl)
   shader.sh set crt bloom            # multi-shader pipeline
+  shader.sh preview survey bettercrt # temporary preview in a new window
   shader.sh add drunkard             # append to existing pipeline
   shader.sh list                     # show all, active marked *1) *2)
   shader.sh current                  # show active pipeline
@@ -614,7 +539,7 @@ main() {
 
     case "$cmd" in
         list|ls)          cmd_list "$@" ;;
-        set|use)          cmd_set "$@" ;;
+        set|use|preview)  cmd_set_or_preview "$cmd" "$@" ;;
         add)              cmd_add "$@" ;;
         off|disable|none) cmd_off "$@" ;;
         current|status)   cmd_current "$@" ;;

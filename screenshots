@@ -1,0 +1,103 @@
+#!/usr/bin/env nix-shell
+#! nix-shell -i python3 -p python3 ghostty xvfb imagemagick fastfetch bash coreutils
+"""Render named Ghostty shaders and the recipes in Stacks.md on Linux."""
+import argparse
+import os
+import re
+import subprocess as sp
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+shaders = {}
+for path in sorted(root.glob("shaders/*/*.glsl")):
+    if path.stem in shaders:
+        raise SystemExit(f"Duplicate shader name: {path.stem}")
+    shaders[path.stem] = path
+
+# Run inside the preview terminal, so capture starts only after the PTY is ready.
+demo = r"""
+set -eu
+printf '\n   \033[1m%s\033[0m\n\n   $ fastfetch\n' "$LABEL"
+fastfetch --logo nixos_small --structure OS:Kernel:Shell:Terminal:Break:Colors --logo-padding-left 3
+printf '\n   $ '
+sleep "$DELAY"
+if [[ $CURSOR == yes ]]; then
+    printf '\033[18;48H'
+    sleep "$TRAIL_DELAY"
+fi
+magick import -window root "$SHOT"
+"""
+
+
+def render(recipe):
+    paths = [shaders[name] for name in recipe.split("+")]
+    output = root / "previews"
+    if len(paths) > 1:
+        output /= "stacks"
+    output.mkdir(parents=True, exist_ok=True)
+    categories = {p.parent.name for p in paths}
+    themes = ["Mocha", "Latte"] if "scenes" not in categories else ["Mocha"]
+    delay = "2.5" if "scenes" in categories else "1"
+    if recipe == "animated-gradient-shader":
+        delay = "9"  # The two ends of the gradient start out nearly identical.
+    crt = "in-game-crt" in recipe
+    with tempfile.TemporaryDirectory() as tmp:
+        # Ask X for a free display atomically. Never capture the user's desktop.
+        server = sp.Popen(["Xvfb", "-displayfd", "1", "-screen", "0", "640x420x24",
+                           "-nolisten", "tcp"], stdout=sp.PIPE, stderr=sp.DEVNULL, text=True)
+        try:
+            display = server.stdout.readline().strip()
+            if not display.isdigit():
+                raise RuntimeError("Xvfb failed to start")
+            env = dict(os.environ, DISPLAY=":" + display, GDK_BACKEND="x11",
+                       GTK_A11Y="none", LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="8" if crt else "2",
+                       XDG_CONFIG_HOME=tmp, DBUS_SESSION_BUS_ADDRESS=f"unix:path={tmp}/no-bus",
+                       LABEL=recipe.replace("+", " + "), DELAY=delay, TRAIL_DELAY="0.03" if crt else "0.045",
+                       CURSOR="yes" if "cursors" in categories else "no")
+            shots = []
+            for theme in themes:
+                shot = Path(tmp) / f"{theme}.png"
+                cmd = ["ghostty", "--config-default-files=false", "--gtk-single-instance=false",
+                       "--window-decoration=false", "--window-width=64", "--window-height=20",
+                       "--cursor-style-blink=false", "--custom-shader-animation=always",
+                       f"--theme=Catppuccin {theme}"]
+                if "scenes" in categories:
+                    cmd.append("--background=000000")
+                cmd.extend(f"--custom-shader={p}" for p in paths)
+                result = sp.run([*cmd, "-e", "bash", "-c", demo], env=dict(env, SHOT=str(shot)),
+                                capture_output=True, text=True, timeout=30)
+                log = result.stderr
+                if (result.returncode or not shot.exists() or
+                        log.count("loaded custom shader path=") != len(paths) or
+                        re.search(r"error\((?:shadertoy|opengl|renderer)[^)]*\): (?!.*warning:)", log)):
+                    raise RuntimeError(f"{recipe} ({theme}):\n{log[-2400:]}")
+                colors = sp.check_output(["magick", "identify", "-format", "%k", shot])
+                if int(colors) < 4:
+                    raise RuntimeError(f"Blank capture: {recipe} ({theme})")
+                shots.append(shot)
+            sp.run(["magick", *shots, "+append", "-strip", output / f"{recipe}.png"], check=True)
+            print(recipe, flush=True)
+        finally:
+            server.terminate()
+            server.wait()
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("recipes", nargs="*", help="e.g. survey survey+bettercrt; default: all")
+parser.add_argument("-j", type=int, default=3, help="parallel displays (default: 3)")
+args = parser.parse_args()
+recipes = args.recipes
+if not recipes:
+    stacks = re.findall(r"previews/stacks/([\w+-]+)\.png", (root / "Stacks.md").read_text())
+    recipes = [*shaders, *stacks]
+for recipe in recipes:
+    for name in recipe.split("+"):
+        if name not in shaders:
+            parser.error(f"unknown shader: {name}")
+with ThreadPoolExecutor(args.j) as pool:
+    jobs = [pool.submit(render, name) for name in dict.fromkeys(recipes)]
+    errors = [error for job in jobs if (error := job.exception())]
+if errors:
+    raise SystemExit("\n".join(map(str, errors)))
