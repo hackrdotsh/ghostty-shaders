@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A curated collection of Ghostty shaders with real terminal captures."
+    />
+    <title>Ghostty Shaders</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <h1 class="wordmark">
+          <a href="./">Ghostty <span>Shaders</span></a>
+        </h1>
+        <div class="theme-picker" role="group" aria-label="Capture theme">
+          <button
+            type="button"
+            class="theme-button"
+            data-theme-choice="dark"
+            aria-pressed="true"
+          >
+            Dark
+          </button>
+          <button
+            type="button"
+            class="theme-button"
+            data-theme-choice="light"
+            aria-pressed="false"
+          >
+            Light
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section
+        id="detail"
+        class="detail"
+        hidden
+        aria-labelledby="detail-title"
+        tabindex="-1"
+      >
+        <div class="detail-heading">
+          <div class="detail-meta">
+            <span id="detail-category" class="eyebrow"></span>
+            <span id="detail-animation" class="badge"></span>
+            <button type="button" id="playback" hidden>Play</button>
+          </div>
+          <button type="button" id="back-to-gallery">← Back to gallery</button>
+          <h2 id="detail-title"></h2>
+          <p id="detail-description" class="lede"></p>
+        </div>
+
+        <section class="comparison" aria-label="Compare original and shader">
+          <a
+            id="comparison-stage"
+            class="comparison-stage"
+            target="_blank"
+            rel="noopener"
+          >
+            <div
+              id="comparison-original"
+              class="capture comparison-image"
+            ></div>
+            <div
+              id="comparison-shader"
+              class="capture comparison-image comparison-overlay"
+            ></div>
+            <span class="comparison-divider" aria-hidden="true"></span>
+          </a>
+          <div class="comparison-controls">
+            <span>Original</span>
+            <input
+              id="comparison-range"
+              type="range"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="Shader coverage"
+            />
+            <span>Shader</span>
+          </div>
+        </section>
+
+        <div class="detail-columns">
+          <section aria-labelledby="components-title">
+            <h3 id="components-title">Shader files, in order</h3>
+            <ul id="components-list" class="components-list"></ul>
+            <p class="hint">Save to <code>~/.config/ghostty/shaders/</code></p>
+          </section>
+          <section class="commands" aria-labelledby="try-title">
+            <h3 id="try-title">Try in Ghostty</h3>
+            <label for="preview-command">Preview command</label>
+            <button
+              type="button"
+              class="copy-button"
+              data-copy="preview-command"
+              aria-label="Copy preview command"
+            >
+              Copy
+            </button>
+            <textarea
+              id="preview-command"
+              readonly
+              rows="2"
+              spellcheck="false"
+            ></textarea>
+            <label for="config-lines">Ghostty config</label>
+            <button
+              type="button"
+              class="copy-button"
+              data-copy="config-lines"
+              aria-label="Copy config lines"
+            >
+              Copy
+            </button>
+            <textarea
+              id="config-lines"
+              readonly
+              rows="3"
+              spellcheck="false"
+            ></textarea>
+            <p class="copy-status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <section aria-labelledby="results-heading">
+        <div class="results-heading">
+          <h2 id="results-heading">Gallery</h2>
+          <p id="results-count" aria-live="polite"></p>
+        </div>
+        <search class="controls" aria-label="Find shaders">
+          <input
+            id="search"
+            type="search"
+            autocomplete="off"
+            aria-label="Search shaders"
+            placeholder="Search shaders and stacks"
+          />
+          <div class="filters" role="group" aria-label="Filter by category">
+            <button type="button" data-filter="all" aria-pressed="true">
+              All
+            </button>
+            <button
+              type="button"
+              data-filter="backgrounds"
+              aria-pressed="false"
+            >
+              Backgrounds
+            </button>
+            <button type="button" data-filter="cursors" aria-pressed="false">
+              Cursors
+            </button>
+            <button type="button" data-filter="displays" aria-pressed="false">
+              Displays
+            </button>
+            <button type="button" data-filter="filters" aria-pressed="false">
+              Filters
+            </button>
+            <button type="button" data-filter="stacks" aria-pressed="false">
+              Stacks
+            </button>
+          </div>
+        </search>
+        <p id="empty-state" class="empty-state" hidden>
+          No shaders match that search. Try another name or clear the filters.
+        </p>
+        <div id="gallery" class="gallery-grid"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Made for Ghostty 1.4 and newer.</p>
+      <nav aria-label="Project documents">
+        <a href="./CREDITS.md" data-html="./credits.html" aria-haspopup="dialog"
+          >Credits</a
+        >
+        <a href="./LICENSE" aria-haspopup="dialog">License scope</a>
+        <a href="./LICENSE-CC0.txt" aria-haspopup="dialog">CC0 1.0</a>
+      </nav>
+    </footer>
+
+    <dialog
+      id="document-dialog"
+      aria-labelledby="document-title"
+      closedby="any"
+    >
+      <form method="dialog">
+        <h2 id="document-title"></h2>
+        <button autofocus>Close</button>
+      </form>
+      <div class="document-body" tabindex="0"></div>
+    </dialog>
+  </body>
+</html>
