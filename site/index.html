@@ -11,39 +11,21 @@
   <body>
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="wordmark" href="./">Ghostty <span>Shaders</span></a>
-        <div class="topbar-actions">
-          <div class="theme-picker" role="group" aria-label="Capture theme">
-            <button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="true">
-              Dark
-            </button>
-            <button type="button" class="theme-button" data-theme-choice="light" aria-pressed="false">
-              Light
-            </button>
-          </div>
+        <h1 class="wordmark"><a href="./">Ghostty <span>Shaders</span></a></h1>
+        <div class="theme-picker" role="group" aria-label="Capture theme">
+          <button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="true">
+            Dark
+          </button>
+          <button type="button" class="theme-button" data-theme-choice="light" aria-pressed="false">
+            Light
+          </button>
         </div>
       </div>
     </header>
 
     <main>
-      <section class="controls" aria-label="Find shaders">
-        <label class="search-label" for="search">Search the collection</label>
-        <div class="search-row">
-          <input id="search" type="search" autocomplete="off" placeholder="Name, effect, or component">
-          <button type="button" id="clear-search" class="secondary-button">Clear</button>
-        </div>
-        <div class="filters" role="group" aria-label="Filter by category">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="backgrounds" aria-pressed="false">Backgrounds</button>
-          <button type="button" data-filter="cursors" aria-pressed="false">Cursors</button>
-          <button type="button" data-filter="displays" aria-pressed="false">Displays</button>
-          <button type="button" data-filter="filters" aria-pressed="false">Filters</button>
-          <button type="button" data-filter="stacks" aria-pressed="false">Stacks</button>
-        </div>
-      </section>
-
-      <section id="detail" class="detail" hidden aria-labelledby="detail-title">
-        <button type="button" id="back-to-gallery" class="back-link">← All shaders</button>
+      <section id="detail" class="detail" hidden aria-labelledby="detail-title" tabindex="-1">
+        <button type="button" id="back-to-gallery" class="back-link">← Back to gallery</button>
         <div class="detail-heading">
           <div>
             <p id="detail-category" class="eyebrow"></p>
@@ -55,22 +37,23 @@
 
         <section class="comparison" aria-labelledby="comparison-title">
           <div class="comparison-heading">
-            <h3 id="comparison-title">Before / after</h3>
+            <h3 id="comparison-title">Compare</h3>
             <div class="full-size-links">
-              <a id="open-original" class="quiet-link" href="./gallery/dark/original.png" target="_blank" rel="noopener">Open original full size</a>
-              <a id="open-full-size" class="quiet-link" href="./gallery/dark/original.png" target="_blank" rel="noopener">Open capture full size</a>
+              Full size:
+              <a id="open-original" class="quiet-link" target="_blank" rel="noopener">Original ↗</a>
+              <a id="open-full-size" class="quiet-link" target="_blank" rel="noopener">Shader ↗</a>
             </div>
           </div>
           <div id="comparison-stage" class="comparison-stage">
-            <img id="comparison-original" class="comparison-image" src="./gallery/dark/original.png" alt="">
-            <img id="comparison-shader" class="comparison-image comparison-overlay" src="./gallery/dark/original.png" alt="">
-            <span class="comparison-label label-after">Shader</span>
-            <span class="comparison-label label-before">Original</span>
+            <img id="comparison-original" class="comparison-image" alt="">
+            <img id="comparison-shader" class="comparison-image comparison-overlay" alt="">
             <span class="comparison-divider" aria-hidden="true"></span>
           </div>
-          <label class="range-label" for="comparison-range">Reveal the selected capture</label>
-          <input id="comparison-range" type="range" min="0" max="100" value="100" aria-describedby="comparison-help">
-          <p id="comparison-help" class="hint">Use the arrow keys, touch, or drag the handle.</p>
+          <div class="comparison-controls">
+            <span>Original</span>
+            <input id="comparison-range" type="range" min="0" max="100" value="100" aria-label="Shader coverage">
+            <span>Shader</span>
+          </div>
         </section>
 
         <div class="detail-columns">
@@ -80,7 +63,7 @@
             <p class="hint">Download each file, then place it in <code>~/.config/ghostty/shaders/</code>.</p>
           </section>
           <section class="commands" aria-labelledby="try-title">
-            <h3 id="try-title">Try this stack</h3>
+            <h3 id="try-title">Try in Ghostty</h3>
             <label for="preview-command">Preview command</label>
             <textarea id="preview-command" readonly rows="2" spellcheck="false"></textarea>
             <button type="button" class="copy-button" data-copy="preview-command">Copy command</button>
@@ -94,9 +77,20 @@
 
       <section aria-labelledby="results-heading">
         <div class="results-heading">
-          <h2 id="results-heading">The collection</h2>
+          <h2 id="results-heading">Gallery</h2>
           <p id="results-count" aria-live="polite"></p>
         </div>
+        <search class="controls" aria-label="Find shaders">
+          <input id="search" type="search" autocomplete="off" aria-label="Search shaders" placeholder="Search shaders and stacks">
+          <div class="filters" role="group" aria-label="Filter by category">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="backgrounds" aria-pressed="false">Backgrounds</button>
+            <button type="button" data-filter="cursors" aria-pressed="false">Cursors</button>
+            <button type="button" data-filter="displays" aria-pressed="false">Displays</button>
+            <button type="button" data-filter="filters" aria-pressed="false">Filters</button>
+            <button type="button" data-filter="stacks" aria-pressed="false">Stacks</button>
+          </div>
+        </search>
         <p id="empty-state" class="empty-state" hidden>
           No shaders match that search. Try another name or clear the filters.
         </p>

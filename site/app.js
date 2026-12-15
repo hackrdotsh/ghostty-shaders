@@ -49,19 +49,16 @@ function imagePath(id) {
 }
 
 function cardFor(item) {
-  const card = document.createElement("article");
+  const card = document.createElement("a");
   card.className = "card";
+  card.href = `#${encodeURIComponent(item.id)}`;
+  card.setAttribute("aria-labelledby", `title-${item.id}`);
 
-  const art = document.createElement("a");
-  art.className = "card-art";
-  art.href = `#${encodeURIComponent(item.id)}`;
-  art.setAttribute("aria-label", `Open ${item.title} details`);
   const image = document.createElement("img");
-  image.src = imagePath(item.id);
-  image.alt = `${item.title}: ${item.description}`;
+  image.alt = "";
   image.loading = "lazy";
   image.decoding = "async";
-  art.append(image);
+  image.src = imagePath(item.id);
 
   const copy = document.createElement("div");
   copy.className = "card-copy";
@@ -76,14 +73,12 @@ function cardFor(item) {
   meta.append(category, animation);
 
   const heading = document.createElement("h3");
-  const title = document.createElement("a");
-  title.href = `#${encodeURIComponent(item.id)}`;
-  title.textContent = item.title;
-  heading.append(title);
+  heading.id = `title-${item.id}`;
+  heading.textContent = item.title;
   const description = document.createElement("p");
   description.textContent = item.description;
   copy.append(meta, heading, description);
-  card.append(art, copy);
+  card.append(image, copy);
   return card;
 }
 
@@ -102,10 +97,13 @@ function matches(item, query) {
 
 function renderGallery() {
   const query = search.value.trim().toLocaleLowerCase();
-  const visible = items.filter((item) => matches(item, query));
-  gallery.replaceChildren(...visible.map(cardFor));
-  resultsCount.textContent = `${visible.length} of ${items.length} entries`;
-  emptyState.hidden = visible.length !== 0;
+  let count = 0;
+  for (const item of items) {
+    item.card.hidden = !matches(item, query);
+    if (!item.card.hidden) count++;
+  }
+  resultsCount.textContent = count === items.length ? `${count} entries` : `${count} of ${items.length} entries`;
+  emptyState.hidden = count !== 0;
 }
 
 function appendComponent(item, shaderId) {
@@ -133,6 +131,8 @@ function appendComponent(item, shaderId) {
 function updateComparison() {
   const value = Number(range.value);
   document.querySelector("#comparison-stage").style.setProperty("--split", `${value}%`);
+  document.querySelector(".comparison-divider").hidden = value === 0 || value === 100;
+  range.setAttribute("aria-valuetext", `${value}% shader, ${100 - value}% original`);
 }
 
 function updateCommands(item) {
@@ -162,6 +162,13 @@ function renderDetail() {
     appendComponent(list, shader);
   }
 
+  range.value = "100";
+  updateComparison();
+  updateCommands(selected);
+  updateCaptures();
+}
+
+function updateCaptures() {
   const before = document.querySelector("#comparison-original");
   const after = document.querySelector("#comparison-shader");
   before.src = imagePath("original");
@@ -170,22 +177,25 @@ function renderDetail() {
   after.alt = `${selected.title} terminal capture in the ${currentTheme} theme`;
   document.querySelector("#open-original").href = imagePath("original");
   document.querySelector("#open-full-size").href = imagePath(selected.id);
-  range.value = "100";
-  updateComparison();
-  updateCommands(selected);
 }
 
-function selectFromHash(scroll = true) {
+function selectFromHash() {
   let id = "";
   try {
     id = decodeURIComponent(location.hash.slice(1));
   } catch {
     id = "";
   }
+  const previous = selected;
   selected = items.find((item) => item.id === id) ?? null;
   renderDetail();
-  if (selected && scroll) {
-    requestAnimationFrame(() => detail.scrollIntoView({ block: "start", behavior: "smooth" }));
+  if (selected) {
+    detail.focus({ preventScroll: true });
+    detail.scrollIntoView();
+  } else if (previous) {
+    const target = previous.card.hidden ? search : previous.card;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center" });
   }
 }
 
@@ -195,17 +205,14 @@ function setTheme(theme) {
   for (const button of document.querySelectorAll("[data-theme-choice]")) {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
   }
-  renderGallery();
-  renderDetail();
+  for (const item of items) {
+    item.card.querySelector("img").src = imagePath(item.id);
+  }
+  if (selected) updateCaptures();
 }
 
 function setupControls() {
   search.addEventListener("input", renderGallery);
-  document.querySelector("#clear-search").addEventListener("click", () => {
-    search.value = "";
-    renderGallery();
-    search.focus();
-  });
   for (const button of document.querySelectorAll("[data-filter]")) {
     button.addEventListener("click", () => {
       currentFilter = button.dataset.filter;
@@ -221,8 +228,7 @@ function setupControls() {
   range.addEventListener("input", updateComparison);
   document.querySelector("#back-to-gallery").addEventListener("click", () => {
     history.pushState(null, "", `${location.pathname}${location.search}`);
-    selectFromHash(false);
-    document.querySelector("#results-heading").scrollIntoView({ block: "start", behavior: "smooth" });
+    selectFromHash();
   });
   window.addEventListener("hashchange", () => selectFromHash());
 
@@ -250,6 +256,10 @@ async function start() {
     }
     catalog = await response.json();
     items = makeItems(catalog);
+    for (const item of items) {
+      item.card = cardFor(item);
+      gallery.append(item.card);
+    }
     setupControls();
     renderGallery();
     selectFromHash();
