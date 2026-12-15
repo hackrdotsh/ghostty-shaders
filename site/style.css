@@ -89,14 +89,12 @@ footer {
   color: var(--muted);
 }
 
-.quiet-link,
 footer a {
   color: var(--muted);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
-.quiet-link:hover,
 footer a:hover {
   color: var(--text);
 }
@@ -350,35 +348,16 @@ input::placeholder {
   letter-spacing: -0.055em;
 }
 
-.comparison-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-}
-
-.full-size-links {
-  color: var(--muted);
-  font-size: 0.9rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.comparison-heading h3,
+.comparison h3,
 .detail-columns h3 {
   font-size: 1.15rem;
   letter-spacing: -0.025em;
 }
 
-@media (max-width: 600px) {
-  .full-size-links {
-    gap: 10px;
-  }
-}
-
 .comparison-stage {
   --split: 100%;
+  display: block;
+  cursor: zoom-in;
   position: relative;
   overflow: hidden;
   width: 100%;
@@ -565,16 +544,15 @@ footer nav {
     gap: 14px;
   }
 
-  .detail-heading,
-  .comparison-heading {
+  .detail-heading {
     align-items: flex-start;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 16px;
   }
 
-  .comparison-heading h3 {
-    margin-bottom: 0;
+  .comparison h3 {
+    margin-bottom: 16px;
   }
 
   .detail-columns {

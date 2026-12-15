@@ -190,8 +190,9 @@ function updateCaptures() {
   const after = document.querySelector("#comparison-shader");
   setCapture(before, "original", `Unshaded terminal capture in the ${currentTheme} theme`);
   setCapture(after, selected.id, `${selected.title} terminal capture in the ${currentTheme} theme`);
-  document.querySelector("#open-original").href = imagePath("original");
-  document.querySelector("#open-full-size").href = imagePath(selected.id);
+  const stage = document.querySelector("#comparison-stage");
+  stage.href = imagePath(selected.id);
+  stage.setAttribute("aria-label", `Open full-size ${selected.title} screenshot in a new tab`);
 }
 
 function selectFromHash() {
