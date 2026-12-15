@@ -260,7 +260,7 @@ input::placeholder {
 .card img {
   display: block;
   width: 100%;
-  aspect-ratio: 704 / 440;
+  aspect-ratio: 1100 / 660;
   object-fit: contain;
   background: var(--page);
 }
@@ -311,7 +311,7 @@ input::placeholder {
 
 .detail {
   --padding: clamp(12px, 4vw, 28px);
-  max-width: calc(704px + 2 * var(--padding) + 2px);
+  max-width: calc(1100px + 2 * var(--padding) + 2px);
   margin: 24px auto 0;
   padding: var(--padding);
   border-radius: 16px;
@@ -373,7 +373,7 @@ input::placeholder {
   position: relative;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 704 / 440;
+  aspect-ratio: 1100 / 660;
   outline: 1px solid var(--line);
   background: var(--page);
   isolation: isolate;

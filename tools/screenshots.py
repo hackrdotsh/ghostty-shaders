@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 
-SCREEN = "704x440x24"
+RESOLUTION = "1100x660"
 THEMES = {"dark": "Adventure", "light": "Tomorrow"}
 CURSOR_DELAYS = {
     "cursor_liftoff": "0.12",
@@ -59,7 +59,7 @@ def environment(tmp, display):
 
 def start_xvfb():
     server = sp.Popen(
-        [os.environ["XVFB_BIN"], "-displayfd", "1", "-screen", "0", SCREEN, "-nolisten", "tcp"],
+        [os.environ["XVFB_BIN"], "-displayfd", "1", "-screen", "0", f"{RESOLUTION}x24", "-nolisten", "tcp"],
         stdout=sp.PIPE,
         stderr=sp.PIPE,
         text=True,
@@ -115,9 +115,11 @@ def render(recipe, names, shader_dir, output):
                     "--config-default-files=false",
                     "--gtk-single-instance=false",
                     "--window-decoration=false",
-                    "--window-width=64",
+                    # Xvfb caps 65 columns at 1100px: 64 × 17px plus 6px on each side.
+                    "--window-width=65",
                     "--window-height=20",
                     "--window-padding-x=0",
+                    "--window-padding-balance=true",
                     "--window-padding-y=0",
                     "--scrollbar=never",
                     "--window-show-tab-bar=false",
@@ -125,7 +127,8 @@ def render(recipe, names, shader_dir, output):
                     "--cursor-style-blink=false",
                     "--custom-shader-animation=always",
                     "--font-family=FantasqueSansM Nerd Font Mono",
-                    "--font-size=16",
+                    "--font-size=24",
+                    "--adjust-cell-height=-1",
                     f"--theme={theme}",
                     *(f"--custom-shader={path}" for path in shader_paths),
                     "-e",
@@ -161,7 +164,7 @@ def render(recipe, names, shader_dir, output):
                     text=True,
                 )
                 dimensions, colors = identify.split()
-                if dimensions != "704x440" or int(colors) < 4:
+                if dimensions != RESOLUTION or int(colors) < 4:
                     raise RuntimeError(
                         f"{recipe} ({theme}) invalid or blank capture: {identify}\n{log[-4000:]}"
                     )
