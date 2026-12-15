@@ -1,6 +1,13 @@
 {
   description = "Curated Ghostty shaders and live preview";
 
+  nixConfig = {
+    extra-substituters = [ "https://axiom-ghostty-shaders.cachix.org" ];
+    extra-trusted-public-keys = [
+      "axiom-ghostty-shaders.cachix.org-1:LYWDWb52Q1iextRRU36olwvqjAnFQpYU5CAUZma4apI="
+    ];
+  };
+
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   inputs.treefmt-nix = {
     url = "github:numtide/treefmt-nix";
@@ -233,6 +240,7 @@
           preview
           screenshots
           pkgs.bash
+          pkgs.cachix
           pkgs.coreutils
           pkgs.jq
           pkgs.python3
