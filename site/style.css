@@ -257,12 +257,21 @@ input::placeholder {
   border-color: var(--muted);
 }
 
-.card img {
+.capture {
+  aspect-ratio: 1100 / 660;
+  background: var(--page) center / 100% 100%;
+}
+
+.capture img {
   display: block;
   width: 100%;
-  aspect-ratio: 1100 / 660;
+  height: 100%;
   object-fit: contain;
-  background: var(--page);
+  opacity: 0;
+}
+
+.capture img.loaded {
+  opacity: 1;
 }
 
 .card-copy {
@@ -317,8 +326,15 @@ input::placeholder {
   border-radius: 16px;
 }
 
-.back-link {
+.detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 16px;
+}
+
+#back-to-gallery {
   padding: 8px 13px;
   color: var(--muted);
 }
@@ -382,10 +398,6 @@ input::placeholder {
 .comparison-image {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .comparison-overlay {

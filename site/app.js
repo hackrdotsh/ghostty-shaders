@@ -1,3 +1,6 @@
+import { thumbHashToDataURL } from "./thumbhash.js";
+import hashes from "./hashes.js";
+
 const gallery = document.querySelector("#gallery");
 const search = document.querySelector("#search");
 const emptyState = document.querySelector("#empty-state");
@@ -48,17 +51,31 @@ function imagePath(id) {
   return `./gallery/${currentTheme}/${id}.png`;
 }
 
+function setCapture(container, id, alt = "") {
+  const thumbnail = !container.classList.contains("comparison-image");
+  const src = thumbnail ? `./thumbnails/${currentTheme}/${id}.webp` : imagePath(id);
+  if (container.firstChild?.getAttribute("src") === src) return;
+
+  const hash = Uint8Array.from(atob(hashes[currentTheme][id]), c => c.charCodeAt(0));
+  container.style.backgroundImage = `url("${thumbHashToDataURL(hash)}")`;
+  const image = new Image();
+  image.alt = alt;
+  image.decoding = "async";
+  if (thumbnail) image.loading = "lazy";
+  image.onload = () => image.classList.add("loaded");
+  image.src = src;
+  container.replaceChildren(image);
+}
+
 function cardFor(item) {
   const card = document.createElement("a");
   card.className = "card";
   card.href = `#${encodeURIComponent(item.id)}`;
   card.setAttribute("aria-labelledby", `title-${item.id}`);
 
-  const image = document.createElement("img");
-  image.alt = "";
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.src = imagePath(item.id);
+  const image = document.createElement("div");
+  image.className = "capture";
+  setCapture(image, item.id);
 
   const copy = document.createElement("div");
   copy.className = "card-copy";
@@ -171,10 +188,8 @@ function renderDetail() {
 function updateCaptures() {
   const before = document.querySelector("#comparison-original");
   const after = document.querySelector("#comparison-shader");
-  before.src = imagePath("original");
-  before.alt = `Unshaded terminal capture in the ${currentTheme} theme`;
-  after.src = imagePath(selected.id);
-  after.alt = `${selected.title} terminal capture in the ${currentTheme} theme`;
+  setCapture(before, "original", `Unshaded terminal capture in the ${currentTheme} theme`);
+  setCapture(after, selected.id, `${selected.title} terminal capture in the ${currentTheme} theme`);
   document.querySelector("#open-original").href = imagePath("original");
   document.querySelector("#open-full-size").href = imagePath(selected.id);
 }
@@ -206,12 +221,30 @@ function setTheme(theme) {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
   }
   for (const item of items) {
-    item.card.querySelector("img").src = imagePath(item.id);
+    setCapture(item.card.querySelector(".capture"), item.id);
   }
   if (selected) updateCaptures();
 }
 
+function navigate(event) {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey
+      || event.metaKey || event.shiftKey || event.target.isContentEditable
+      || event.target.matches("input, textarea, select")) return;
+
+  const next = ["j", "ArrowDown", "ArrowRight"].includes(event.key);
+  if (!next && !["k", "ArrowUp", "ArrowLeft"].includes(event.key)) return;
+
+  const visible = items.filter(item => !item.card.hidden);
+  if (!visible.length) return;
+  event.preventDefault();
+  const current = visible.find(item => item.card === event.target) ?? selected;
+  const index = visible.indexOf(current);
+  const target = next ? visible[index + 1] ?? visible[0] : visible.at(index <= 0 ? -1 : index - 1);
+  location.hash = encodeURIComponent(target.id);
+}
+
 function setupControls() {
+  document.addEventListener("keydown", navigate);
   search.addEventListener("input", renderGallery);
   for (const button of document.querySelectorAll("[data-filter]")) {
     button.addEventListener("click", () => {

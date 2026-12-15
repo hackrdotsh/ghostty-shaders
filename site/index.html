@@ -6,7 +6,7 @@
     <meta name="description" content="A curated collection of Ghostty shaders with real terminal captures.">
     <title>Ghostty Shaders</title>
     <link rel="stylesheet" href="./style.css">
-    <script src="./app.js" defer></script>
+    <script type="module" src="./app.js"></script>
   </head>
   <body>
     <header class="topbar">
@@ -25,7 +25,10 @@
 
     <main>
       <section id="detail" class="detail" hidden aria-labelledby="detail-title" tabindex="-1">
-        <button type="button" id="back-to-gallery" class="back-link">← Back to gallery</button>
+        <div class="detail-nav">
+          <button type="button" id="back-to-gallery">← Back to gallery</button>
+          <span class="hint">Previous: K / ↑ / ← &nbsp; Next: J / ↓ / →</span>
+        </div>
         <div class="detail-heading">
           <div>
             <p id="detail-category" class="eyebrow"></p>
@@ -45,8 +48,8 @@
             </div>
           </div>
           <div id="comparison-stage" class="comparison-stage">
-            <img id="comparison-original" class="comparison-image" alt="">
-            <img id="comparison-shader" class="comparison-image comparison-overlay" alt="">
+            <div id="comparison-original" class="capture comparison-image"></div>
+            <div id="comparison-shader" class="capture comparison-image comparison-overlay"></div>
             <span class="comparison-divider" aria-hidden="true"></span>
           </div>
           <div class="comparison-controls">

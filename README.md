@@ -168,8 +168,12 @@ nix develop --command python3 -m http.server 8000 --bind 127.0.0.1 --directory r
 
 Open the [local gallery](http://127.0.0.1:8000/). Serve the built `result/` or
 `dist/`, not the source-only `site/` directory: the build adds the catalog,
-captures, shader downloads and licenses alongside the HTML. `result` is a link
-into the Nix store.
+captures, WebP card thumbnails, ThumbHash placeholders, shader downloads and
+licenses alongside the HTML. `result` is a link into the Nix store.
+
+Use **J**, **↓** or **→** for the next preview and **K**, **↑** or **←** for
+the previous one. Navigation wraps within the current search and category.
+
 For a portable copy, create a clean `dist/` directory and run:
 
 ```sh

@@ -104,9 +104,22 @@
         ++ map (stack: lib.concatStringsSep "+" stack.shaders) catalog.stacks;
       captureBetterCRT = capture "bettercrt" [ "bettercrt" ];
       gallery = capture "gallery" galleryIds;
+      thumbhash = pkgs.fetchzip {
+        url = "https://registry.npmjs.org/thumbhash/-/thumbhash-0.1.1.tgz";
+        hash = "sha256-6oSkPk/dYQ4iVftF22+GNEd3AUbCXEHUjLx5RAQJt6o=";
+      };
+      thumbnails = pkgs.runCommand "ghostty-shaders-thumbnails" {
+        nativeBuildInputs = [ pkgs.nodejs pkgs.imagemagick ];
+      } ''
+        mkdir -p "$out"
+        cp ${thumbhash}/thumbhash.js "$out/"
+        cp ${./tools/thumbnails.mjs} thumbnails.mjs
+        node thumbnails.mjs ${gallery} "$out"
+      '';
       site = pkgs.runCommand "ghostty-shaders-site" { } ''
         mkdir -p "$out/shaders" "$out/gallery"
         cp -r ${./site}/. "$out/"
+        cp -r ${thumbnails}/. "$out/"
         cp ${./catalog.json} "$out/catalog.json"
         cp -r ${gallery}/. "$out/gallery/"
         cp -r ${shaders}/. "$out/shaders/"
