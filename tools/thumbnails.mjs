@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 
-const [, , gallery, output] = process.argv;
-const { rgbaToThumbHash } = await import(`${output}/thumbhash.js`);
+const [, , gallery, output, thumbhash] = process.argv;
+const { rgbaToThumbHash } = await import(thumbhash);
 const hashes = {};
 
 for (const theme of ["dark", "light"]) {
@@ -31,7 +31,4 @@ for (const theme of ["dark", "light"]) {
   }
 }
 
-writeFileSync(
-  `${output}/hashes.js`,
-  `export default ${JSON.stringify(hashes)};\n`,
-);
+writeFileSync(`${output}/hashes.json`, JSON.stringify(hashes));

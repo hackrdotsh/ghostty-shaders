@@ -38,6 +38,7 @@
       };
       catalog = builtins.fromJSON (builtins.readFile ./catalog.json);
       shaderIds = lib.attrNames catalog.shaders;
+      shaderSource = id: ./shaders/${catalog.shaders.${id}.category}/${id}.glsl;
       sourceShaderFiles = lib.concatMap (
         category:
         lib.mapAttrsToList
@@ -59,12 +60,7 @@
         pkgs.runCommand "ghostty-shaders" { } ''
           mkdir -p "$out"
           ${lib.concatMapStringsSep "\n" (
-            id:
-            let
-              category = catalog.shaders.${id}.category;
-              source = ./shaders/${category}/${id}.glsl;
-            in
-            "install -m 0644 ${source} \"$out/${id}.glsl\""
+            id: "install -m 0644 ${shaderSource id} \"$out/${id}.glsl\""
           ) shaderIds}
         '';
       preview = pkgs.writeShellApplication {
@@ -93,60 +89,78 @@
         pkgs.fontconfig
         font
       ];
-      renderEnv = ''
-        export SHADER_DIR=${shaders}
-        export CATALOG_FILE=${./catalog.json}
-        export CAPTURE_SCRIPT=${./tools/capture-terminal.py}
-        export GHOSTTY_BIN=${pkgs.ghostty}/bin/ghostty
-        export XVFB_BIN=${pkgs.xvfb}/bin/Xvfb
-        export MAGICK_BIN=${pkgs.imagemagick}/bin/magick
-        export FONTCONFIG_FILE=${fontConfig}
-        export FONTCONFIG_PATH=${pkgs.fontconfig}/etc/fonts
-        export LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri
-        export EGL_VENDOR_DIR=${pkgs.mesa}/share/glvnd/egl_vendor.d
-      '';
+      renderEnv = {
+        CAPTURE_SCRIPT = "${./tools/capture-terminal.py}";
+        GHOSTTY_BIN = "${pkgs.ghostty}/bin/ghostty";
+        XVFB_BIN = "${pkgs.xvfb}/bin/Xvfb";
+        MAGICK_BIN = "${pkgs.imagemagick}/bin/magick";
+        FONTCONFIG_FILE = "${fontConfig}";
+        FONTCONFIG_PATH = "${pkgs.fontconfig}/etc/fonts";
+        LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
+        EGL_VENDOR_DIR = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
+      };
       screenshots = pkgs.writeShellApplication {
         name = "ghostty-screenshots";
         runtimeInputs = renderInputs;
-        runtimeEnv = {
+        runtimeEnv = renderEnv // {
           SHADER_DIR = "${shaders}";
           CATALOG_FILE = "${./catalog.json}";
-          CAPTURE_SCRIPT = "${./tools/capture-terminal.py}";
-          GHOSTTY_BIN = "${pkgs.ghostty}/bin/ghostty";
-          XVFB_BIN = "${pkgs.xvfb}/bin/Xvfb";
-          MAGICK_BIN = "${pkgs.imagemagick}/bin/magick";
-          FONTCONFIG_FILE = "${fontConfig}";
-          FONTCONFIG_PATH = "${pkgs.fontconfig}/etc/fonts";
-          LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
-          EGL_VENDOR_DIR = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
         };
         text = ''
           exec ${pkgs.python3}/bin/python3 ${./tools/screenshots.py} "$@"
         '';
       };
-      capture =
-        name: recipes:
-        pkgs.runCommand "ghostty-capture-${name}"
-          {
-            nativeBuildInputs = renderInputs;
-          }
-          ''
-            ${renderEnv}
-            python3 ${./tools/screenshots.py} -j 2 --output "$out" ${lib.escapeShellArgs recipes}
-          '';
-      galleryIds = [
-        "original"
-      ]
-      ++ shaderIds
-      ++ map (stack: lib.concatStringsSep "+" stack.shaders) catalog.stacks;
-      captureBetterCRT = capture "bettercrt" [ "bettercrt" ];
-      gallery = capture "gallery" galleryIds;
+      recipes = {
+        original = [ ];
+      }
+      // lib.genAttrs shaderIds (id: [ id ])
+      // lib.listToAttrs (
+        map (stack: lib.nameValuePair (lib.concatStringsSep "+" stack.shaders) stack.shaders) catalog.stacks
+      );
+      # Keep the full catalog and shader package out of each capture's cache key.
+      recipeInputs = ids: ''
+        export SHADER_DIR="$PWD/shaders"
+        mkdir "$SHADER_DIR"
+        ${lib.concatMapStringsSep "\n" (id: "cp ${shaderSource id} \"$SHADER_DIR/${id}.glsl\"") (
+          lib.unique ids
+        )}
+        export CATALOG_FILE=${
+          builtins.toFile "recipe.json" (
+            builtins.toJSON {
+              shaders = lib.genAttrs ids (
+                id:
+                builtins.intersectAttrs {
+                  animated = null;
+                  trailDelayMs = null;
+                } catalog.shaders.${id}
+              );
+              stacks = lib.optional (lib.length ids > 1) { shaders = ids; };
+            }
+          )
+        }
+      '';
+      captures = lib.mapAttrs (
+        name: ids:
+        pkgs.runCommand "ghostty-capture-${name}" (renderEnv // { nativeBuildInputs = renderInputs; }) ''
+          ${recipeInputs ids}
+          python3 ${./tools/screenshots.py} --output "$out" ${lib.escapeShellArg name}
+        ''
+      ) recipes;
+      gallery = pkgs.runCommand "ghostty-gallery" { } ''
+        mkdir -p "$out/"{dark,light}
+        for part in ${lib.concatStringsSep " " (lib.attrValues captures)}; do
+          for theme in dark light; do
+            ln -s "$part/$theme/"* "$out/$theme/"
+          done
+        done
+      '';
       thumbhash = pkgs.fetchzip {
         url = "https://registry.npmjs.org/thumbhash/-/thumbhash-0.1.1.tgz";
         hash = "sha256-6oSkPk/dYQ4iVftF22+GNEd3AUbCXEHUjLx5RAQJt6o=";
       };
-      thumbnails =
-        pkgs.runCommand "ghostty-shaders-thumbnails"
+      thumbnails = lib.mapAttrs (
+        name: capture:
+        pkgs.runCommand "ghostty-thumbnails-${name}"
           {
             nativeBuildInputs = [
               pkgs.nodejs
@@ -154,17 +168,24 @@
             ];
           }
           ''
-            mkdir -p "$out"
-            cp ${thumbhash}/thumbhash.js "$out/"
-            cp ${./tools/thumbnails.mjs} thumbnails.mjs
-            node thumbnails.mjs ${gallery} "$out"
-          '';
+            node ${./tools/thumbnails.mjs} ${capture} "$out" ${thumbhash}/thumbhash.js
+          ''
+      ) captures;
       site = pkgs.runCommand "ghostty-shaders-site" { } ''
-        mkdir -p "$out/shaders" "$out/gallery"
+        mkdir -p "$out/shaders" "$out/thumbnails/"{dark,light}
         cp -r ${./site}/. "$out/"
-        cp -r ${thumbnails}/. "$out/"
+        cp ${thumbhash}/thumbhash.js "$out/"
+        hashes=()
+        for part in ${lib.concatStringsSep " " (lib.attrValues thumbnails)}; do
+          for theme in dark light; do
+            ln -s "$part/thumbnails/$theme/"*.webp "$out/thumbnails/$theme/"
+          done
+          hashes+=("$part/hashes.json")
+        done
+        ${pkgs.jq}/bin/jq -rs '"export default " + (reduce .[] as $part ({}; . * $part) | tojson) + ";"' \
+          "''${hashes[@]}" > "$out/hashes.js"
         cp ${./catalog.json} "$out/catalog.json"
-        cp -r ${gallery}/. "$out/gallery/"
+        ln -s ${gallery} "$out/gallery"
         cp -r ${shaders}/. "$out/shaders/"
         cp ${./CREDITS.md} "$out/CREDITS.md"
         ${pkgs.cmark}/bin/cmark ${./CREDITS.md} > "$out/credits.html"
@@ -192,11 +213,14 @@
           '';
       screenshotsCleanupCheck =
         pkgs.runCommand "screenshots-cleanup-check"
-          {
-            nativeBuildInputs = renderInputs;
-          }
+          (
+            renderEnv
+            // {
+              nativeBuildInputs = renderInputs;
+            }
+          )
           ''
-            ${renderEnv}
+            ${recipeInputs recipes.bettercrt}
             python3 ${./tools/test-screenshots-cleanup.py} ${./tools/screenshots.py}
             touch "$out"
           '';
@@ -231,7 +255,7 @@
         formatting = treefmt.config.build.check self;
         catalog = catalogCheck;
         preview = previewCheck;
-        capture-bettercrt = captureBetterCRT;
+        capture-bettercrt = captures.bettercrt;
         screenshots-cleanup = screenshotsCleanupCheck;
       };
 

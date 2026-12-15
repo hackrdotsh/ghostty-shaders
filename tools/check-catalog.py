@@ -36,6 +36,10 @@ for shader_id, metadata in shaders.items():
         or by_id[shader_id].parent.name != metadata["category"]
     ):
         raise SystemExit(f"category mismatch for {shader_id}")
+    if "trailDelayMs" in metadata:
+        delay = metadata["trailDelayMs"]
+        if type(delay) is not int or delay < 0:
+            raise SystemExit(f"invalid trailDelayMs for {shader_id}")
     if (
         not metadata["title"]
         or not metadata["description"]
