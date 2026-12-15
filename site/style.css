@@ -410,15 +410,18 @@ input::placeholder {
 }
 
 .comparison-controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
   gap: 12px;
-  margin-top: 10px;
+  max-width: 42rem;
+  margin: 10px auto 0;
   font-size: 0.9rem;
 }
 
 input[type="range"] {
   width: 100%;
+  margin: 0;
   min-width: 0;
   height: 36px;
   accent-color: var(--text);
