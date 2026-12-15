@@ -299,7 +299,7 @@ function setTheme(theme) {
 function navigate(event) {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey
       || event.metaKey || event.shiftKey || event.target.isContentEditable
-      || event.target.matches("input, textarea, select")) return;
+      || event.target.closest("dialog, input, textarea, select")) return;
 
   const next = ["j", "ArrowDown", "ArrowRight"].includes(event.key);
   if (!next && !["k", "ArrowUp", "ArrowLeft"].includes(event.key)) return;
@@ -311,6 +311,53 @@ function navigate(event) {
   const index = visible.indexOf(current);
   const target = next ? visible[index + 1] ?? visible[0] : visible.at(index <= 0 ? -1 : index - 1);
   location.hash = encodeURIComponent(target.id);
+}
+
+function setupDocuments() {
+  const dialog = document.querySelector("#document-dialog");
+  const title = dialog.querySelector("h2");
+  const body = dialog.querySelector(".document-body");
+
+  if (!("closedBy" in dialog)) {
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  for (const link of document.querySelectorAll('footer a[aria-haspopup="dialog"]')) {
+    link.addEventListener("click", async (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      title.textContent = link.textContent;
+      const html = link.dataset.html;
+      const text = document.createElement(html ? "article" : "pre");
+      text.textContent = "Loading…";
+      body.replaceChildren(text);
+      body.scrollTop = 0;
+      dialog.showModal();
+
+      try {
+        const response = await fetch(html || link.href);
+        if (!response.ok) throw new Error(`Document request failed: ${response.status}`);
+        const content = await response.text();
+        if (html) {
+          text.innerHTML = content;
+          const heading = text.querySelector("h1");
+          if (heading && text.isConnected) {
+            title.textContent = heading.textContent;
+            heading.remove();
+          }
+        } else {
+          text.textContent = content;
+        }
+      } catch {
+        const source = document.createElement("a");
+        source.href = link.href;
+        source.textContent = "Open the original file";
+        text.replaceChildren("Could not load this document. ", source);
+      }
+    });
+  }
 }
 
 function setupControls() {
@@ -381,4 +428,5 @@ async function start() {
   }
 }
 
+setupDocuments();
 start();

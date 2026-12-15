@@ -559,6 +559,82 @@ footer nav {
   gap: 16px;
 }
 
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+#document-dialog {
+  width: min(46rem, 92vw);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 16px 64px var(--shadow);
+}
+
+#document-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(4px);
+}
+
+#document-dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+#document-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+#document-dialog button {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+
+.document-body {
+  max-height: calc(85dvh - 4rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 20px;
+  font: 0.82rem/1.6 ui-monospace, monospace;
+}
+
+.document-body pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+
+.document-body :is(h2, h3) {
+  margin: 1.5em 0 0.6em;
+  font-size: 1.1em;
+}
+
+.document-body ul {
+  margin: 0;
+  padding-left: 1.5em;
+}
+
+.document-body li + li {
+  margin-top: 1em;
+}
+
+.document-body code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--page);
+}
+
+.document-body a {
+  text-underline-offset: 0.2em;
+}
+
 [hidden] {
   display: none !important;
 }

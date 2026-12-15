@@ -94,10 +94,18 @@
     <footer>
       <p>Made for Ghostty 1.4 and newer.</p>
       <nav aria-label="Project documents">
-        <a href="./CREDITS.md">Credits</a>
-        <a href="./LICENSE">License scope</a>
-        <a href="./LICENSE-CC0.txt">CC0 1.0</a>
+        <a href="./CREDITS.md" data-html="./credits.html" aria-haspopup="dialog">Credits</a>
+        <a href="./LICENSE" aria-haspopup="dialog">License scope</a>
+        <a href="./LICENSE-CC0.txt" aria-haspopup="dialog">CC0 1.0</a>
       </nav>
     </footer>
+
+    <dialog id="document-dialog" aria-labelledby="document-title" closedby="any">
+      <form method="dialog">
+        <h2 id="document-title"></h2>
+        <button autofocus>Close</button>
+      </form>
+      <div class="document-body" tabindex="0"></div>
+    </dialog>
   </body>
 </html>

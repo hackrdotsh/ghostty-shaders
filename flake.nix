@@ -125,6 +125,7 @@
         cp -r ${gallery}/. "$out/gallery/"
         cp -r ${shaders}/. "$out/shaders/"
         cp ${./CREDITS.md} "$out/CREDITS.md"
+        ${pkgs.cmark}/bin/cmark ${./CREDITS.md} > "$out/credits.html"
         cp ${./LICENSE} "$out/LICENSE"
         cp ${./LICENSE-CC0.txt} "$out/LICENSE-CC0.txt"
       '';
