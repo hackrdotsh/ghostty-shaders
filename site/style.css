@@ -89,6 +89,27 @@ footer {
   color: var(--muted);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.github-link {
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.github-link:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
 footer a {
   color: var(--muted);
   text-decoration-thickness: 1px;
@@ -684,6 +705,15 @@ html:has(dialog:modal) {
 
   .theme-button {
     padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .github-link {
+    padding: 7px 9px;
     font-size: 0.82rem;
   }
 
