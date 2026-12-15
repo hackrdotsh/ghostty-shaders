@@ -9,10 +9,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     vec2 dx = vec2(px.x * 2.0, 0.0);
     vec2 dy = vec2(0.0, px.y);
     vec2 lo = px * 0.5, hi = 1.0 - lo;
-    vec3 halo = 0.25 * (texture(iChannel0, clamp(uv + dx, lo, hi)).rgb
-                      + texture(iChannel0, clamp(uv - dx, lo, hi)).rgb
-                      + texture(iChannel0, clamp(uv + dy, lo, hi)).rgb
-                      + texture(iChannel0, clamp(uv - dy, lo, hi)).rgb);
+    vec3 halo = 0.25 * (texture(iChannel0, clamp(uv + dx, lo, hi)).rgb + texture(iChannel0, clamp(uv - dx, lo, hi)).rgb + texture(iChannel0, clamp(uv + dy, lo, hi)).rgb + texture(iChannel0, clamp(uv - dy, lo, hi)).rgb);
 
     vec2 p = uv - 0.5;
     float line = fragCoord.y + 32.0 * p.x * p.x * p.y;

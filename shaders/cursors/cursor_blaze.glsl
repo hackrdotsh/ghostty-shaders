@@ -1,11 +1,13 @@
 // Based on https://gist.github.com/chardskarth/95874c54e29da6b5a36ab7b50ae2d088
-float ease(float x) {
+float ease(float x)
+{
     return pow(1.0 - x, 10.0);
 }
 
 // Based on Inigo Quilez's 2D distance functions article: https://iquilezles.org/articles/distfunctions2d/
 // Potencially optimized by eliminating conditionals and loops to enhance performance and reduce branching
-float seg(in vec2 p, in vec2 a, in vec2 b, inout float s, float d) {
+float seg(in vec2 p, in vec2 a, in vec2 b, inout float s, float d)
+{
     vec2 e = b - a;
     vec2 w = p - a;
     // pq = p - proj with proj = a + e*t; writing w - e*t saves one vector add (IQ's original form).
@@ -22,7 +24,8 @@ float seg(in vec2 p, in vec2 a, in vec2 b, inout float s, float d) {
     return d;
 }
 
-float getSdfParallelogram(in vec2 p, in vec2 v0, in vec2 v1, in vec2 v2, in vec2 v3) {
+float getSdfParallelogram(in vec2 p, in vec2 v0, in vec2 v1, in vec2 v2, in vec2 v3)
+{
     float s = 1.0;
     float d = dot(p - v0, p - v0);
 
@@ -35,7 +38,8 @@ float getSdfParallelogram(in vec2 p, in vec2 v0, in vec2 v1, in vec2 v2, in vec2
 }
 
 // Named norm, not normalize, so it doesn't shadow the GLSL built-in normalize (as in cursor_smear_rocket.glsl).
-vec2 norm(vec2 value, float isPosition) {
+vec2 norm(vec2 value, float isPosition)
+{
     return (value * 2.0 - (iResolution.xy * isPosition)) / iResolution.y;
 }
 
@@ -45,7 +49,8 @@ float blend(float t)
     return sqr / (2.0 * (sqr - t) + 1.0);
 }
 
-float determineStartVertexFactor(vec2 a, vec2 b) {
+float determineStartVertexFactor(vec2 a, vec2 b)
+{
     // Conditions using step
     float condition1 = step(b.x, a.x) * step(a.y, b.y); // a.x < b.x && a.y > b.y
     float condition2 = step(a.x, b.x) * step(b.y, a.y); // a.x > b.x && a.y < b.y
@@ -53,7 +58,8 @@ float determineStartVertexFactor(vec2 a, vec2 b) {
     // If neither condition is met, return 1 (else case)
     return 1.0 - max(condition1, condition2);
 }
-vec2 getRectangleCenter(vec4 rectangle) {
+vec2 getRectangleCenter(vec4 rectangle)
+{
     return vec2(rectangle.x + (rectangle.z / 2.), rectangle.y - (rectangle.w / 2.));
 }
 

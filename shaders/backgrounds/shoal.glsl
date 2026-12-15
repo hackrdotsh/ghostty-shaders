@@ -21,7 +21,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
         bool fin = q.x < -5.0 && q.x >= -12.0 && abs(tail) <= (-q.x - 5.0) * 0.65;
         if (body || fin) {
             vec3 paint = i == 0 || i == 3 ? iPalette[3] : iPalette[6];
-            if (abs(q.x + 2.0) <= 1.0 || abs(q.x - 3.0) <= 1.0) paint = iForegroundColor;
+            if (abs(q.x + 2.0) <= 1.0 || abs(q.x - 3.0) <= 1.0)
+                paint = iForegroundColor;
             water = mix(water, paint, q.x == 5.0 && q.y == 1.0 ? 0.0 : 0.28);
         }
     }

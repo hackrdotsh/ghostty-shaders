@@ -16,7 +16,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     float tick = abs(sin(60.0 * angle)) * r / 60.0;
     float tickLength = cos(24.0 * angle) > 0.98 ? 9.0 : 4.0;
     lines += 0.12 * (1.0 - smoothstep(0.0, 1.2, tick))
-           * step(unit * 6.0, r) * step(r, unit * 6.0 + tickLength);
+        * step(unit * 6.0, r) * step(r, unit * 6.0 + tickLength);
     float brass = 0.27 * (1.0 - smoothstep(0.39 * unit, 0.39 * unit + 1.0, r));
     for (int i = 1; i <= 6; ++i) {
         float n = float(i);

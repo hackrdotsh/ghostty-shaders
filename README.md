@@ -84,44 +84,44 @@ Adjust `strength` at the top of a file to soften the effect. Animated background
 default to `speed = 1.15`; set it to `0.0` to freeze the scene. With a fully
 static stack, `custom-shader-animation = false` avoids continuous redraws.
 
-| Shader |
-| --- |
-| [firefly](shaders/backgrounds/firefly.glsl) · Glowing insects over paper-cut pines |
+| Shader                                                                                  |
+| --------------------------------------------------------------------------------------- |
+| [firefly](shaders/backgrounds/firefly.glsl) · Glowing insects over paper-cut pines      |
 | [interchange](shaders/backgrounds/interchange.glsl) · Tiny trains on four transit lines |
 | [last-train](shaders/backgrounds/last-train.glsl) · Pixel hills by day or night, static |
-| [late-shift](shaders/backgrounds/late-shift.glsl) · Office lights and rooftop beacons |
-| [lily-pond](shaders/backgrounds/lily-pond.glsl) · Ripples under lily pads |
-| [night-watch](shaders/backgrounds/night-watch.glsl) · A lighthouse sweeps the bay |
-| [orrery](shaders/backgrounds/orrery.glsl) · A brass dial with six orbiting planets |
-| [outrun](shaders/backgrounds/outrun.glsl) · A rolling grid and striped sunset |
-| [patchwork](shaders/backgrounds/patchwork.glsl) · Geometric quilt, static |
-| [shoal](shaders/backgrounds/shoal.glsl) · Pixel fish and bubbles |
-| [silk](shaders/backgrounds/silk.glsl) · Two moving ribbons of engraved lines |
-| [survey](shaders/backgrounds/survey.glsl) · Evolving topographic contours |
-| [terrazzo](shaders/backgrounds/terrazzo.glsl) · Isometric mosaic, static |
+| [late-shift](shaders/backgrounds/late-shift.glsl) · Office lights and rooftop beacons   |
+| [lily-pond](shaders/backgrounds/lily-pond.glsl) · Ripples under lily pads               |
+| [night-watch](shaders/backgrounds/night-watch.glsl) · A lighthouse sweeps the bay       |
+| [orrery](shaders/backgrounds/orrery.glsl) · A brass dial with six orbiting planets      |
+| [outrun](shaders/backgrounds/outrun.glsl) · A rolling grid and striped sunset           |
+| [patchwork](shaders/backgrounds/patchwork.glsl) · Geometric quilt, static               |
+| [shoal](shaders/backgrounds/shoal.glsl) · Pixel fish and bubbles                        |
+| [silk](shaders/backgrounds/silk.glsl) · Two moving ribbons of engraved lines            |
+| [survey](shaders/backgrounds/survey.glsl) · Evolving topographic contours               |
+| [terrazzo](shaders/backgrounds/terrazzo.glsl) · Isometric mosaic, static                |
 
 ## Displays
 
 Use these on their own or **last** to simulate a physical screen. For straight
 text with a hint of CRT glow, start with Afterglow.
 
-| Shader |
-| --- |
+| Shader                                                                       |
+| ---------------------------------------------------------------------------- |
 | [afterglow](shaders/displays/afterglow.glsl) · Bowed scanlines and mint glow |
-| [aperture](shaders/displays/aperture.glsl) · Vertical RGB grille |
-| [bettercrt](shaders/displays/bettercrt.glsl) · Curved text and scanlines |
-| [pocket](shaders/displays/pocket.glsl) · Teal or olive calculator LCD |
-| [vector-glass](shaders/displays/vector-glass.glsl) · Mint or amber phosphor |
+| [aperture](shaders/displays/aperture.glsl) · Vertical RGB grille             |
+| [bettercrt](shaders/displays/bettercrt.glsl) · Curved text and scanlines     |
+| [pocket](shaders/displays/pocket.glsl) · Teal or olive calculator LCD        |
+| [vector-glass](shaders/displays/vector-glass.glsl) · Mint or amber phosphor  |
 
 ## Filters
 
 These change the color, texture or geometry of the whole image. Some distort
 the text considerably; use `preview` to try them first.
 
-| Shader |
-| --- |
-| [low-bit](shaders/filters/low-bit.glsl) · 12-bit color with ordered dithering |
-| [risograph](shaders/filters/risograph.glsl) · Flecked paper and offset inks |
+| Shader                                                                             |
+| ---------------------------------------------------------------------------------- |
+| [low-bit](shaders/filters/low-bit.glsl) · 12-bit color with ordered dithering      |
+| [risograph](shaders/filters/risograph.glsl) · Flecked paper and offset inks        |
 | [tape-deck](shaders/filters/tape-deck.glsl) · Analog color delay and rolling grain |
 
 ## Cursors
@@ -134,17 +134,17 @@ while you type. They trigger on a single jump of roughly six columns or
 three rows in any direction. Adjust
 `MIN_JUMP` at the top of each shader to change the distance in line heights.
 
-| Shader |
-| --- |
-| [cursor_blaze](shaders/cursors/cursor_blaze.glsl) |
-| [cursor_helix](shaders/cursors/cursor_helix.glsl) · A beaded double helix twists and unwinds |
-| [cursor_liftoff](shaders/cursors/cursor_liftoff.glsl) · A pixel rocket scatters glowing embers |
-| [cursor_pawprints](shaders/cursors/cursor_pawprints.glsl) · Tiny cat tracks appear one paw at a time |
-| [cursor_portals](shaders/cursors/cursor_portals.glsl) · Twin rings close at departure and arrival |
-| [cursor_prism](shaders/cursors/cursor_prism.glsl) · A rainbow springs across the gap with golden stars |
+| Shader                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------- |
+| [cursor_blaze](shaders/cursors/cursor_blaze.glsl)                                                          |
+| [cursor_helix](shaders/cursors/cursor_helix.glsl) · A beaded double helix twists and unwinds               |
+| [cursor_liftoff](shaders/cursors/cursor_liftoff.glsl) · A pixel rocket scatters glowing embers             |
+| [cursor_pawprints](shaders/cursors/cursor_pawprints.glsl) · Tiny cat tracks appear one paw at a time       |
+| [cursor_portals](shaders/cursors/cursor_portals.glsl) · Twin rings close at departure and arrival          |
+| [cursor_prism](shaders/cursors/cursor_prism.glsl) · A rainbow springs across the gap with golden stars     |
 | [cursor_sakura](shaders/cursors/cursor_sakura.glsl) · Cherry blossoms unfurl along a branch and drift away |
-| [cursor_score](shaders/cursors/cursor_score.glsl) · Each jump writes a new melody on a rippling staff |
-| [cursor_zipper](shaders/cursors/cursor_zipper.glsl) · A brass pull unzips the terminal |
+| [cursor_score](shaders/cursors/cursor_score.glsl) · Each jump writes a new melody on a rippling staff      |
+| [cursor_zipper](shaders/cursors/cursor_zipper.glsl) · A brass pull unzips the terminal                     |
 
 ## Regenerate previews
 

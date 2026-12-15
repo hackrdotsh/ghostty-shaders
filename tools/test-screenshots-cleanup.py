@@ -30,7 +30,13 @@ with tempfile.TemporaryDirectory() as directory:
     }
 
     invalid = subprocess.run(
-        [sys.executable, str(screenshots), "--output", str(root / "invalid"), "not-a-shader"],
+        [
+            sys.executable,
+            str(screenshots),
+            "--output",
+            str(root / "invalid"),
+            "not-a-shader",
+        ],
         env=env,
         capture_output=True,
         text=True,
@@ -39,7 +45,13 @@ with tempfile.TemporaryDirectory() as directory:
     assert not pid_file.exists(), "invalid input started Xvfb"
 
     failed_capture = subprocess.run(
-        [sys.executable, str(screenshots), "--output", str(root / "failed"), "bettercrt"],
+        [
+            sys.executable,
+            str(screenshots),
+            "--output",
+            str(root / "failed"),
+            "bettercrt",
+        ],
         env=env,
         capture_output=True,
         text=True,

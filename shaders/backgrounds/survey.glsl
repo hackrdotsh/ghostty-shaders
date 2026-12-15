@@ -8,8 +8,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     vec2 p = fragCoord / 92.0;
     float t = iTime * speed * 0.025;
     float h = 3.0 * sin(p.x + 0.8 * cos(p.y + t))
-            + 2.0 * cos(p.y * 1.3 - 0.7 * sin(p.x - t * 0.6))
-            + 0.7 * sin(2.1 * p.x + 1.8 * p.y);
+        + 2.0 * cos(p.y * 1.3 - 0.7 * sin(p.x - t * 0.6))
+        + 0.7 * sin(2.1 * p.x + 1.8 * p.y);
     float width = max(fwidth(h), 0.001);
     float line = 1.0 - smoothstep(0.0, width, abs(h - round(h)));
     float indexLine = 1.0 - step(0.5, mod(round(h), 4.0));

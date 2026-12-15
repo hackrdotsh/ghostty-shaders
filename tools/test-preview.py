@@ -45,7 +45,9 @@ with tempfile.TemporaryDirectory() as temporary:
 
     help_result = run("--help")
     assert help_result.returncode == 0
-    assert all(word in help_result.stdout.lower() for word in ("original", "path", "order"))
+    assert all(
+        word in help_result.stdout.lower() for word in ("original", "path", "order")
+    )
     assert not argv_log.exists()
 
     list_result = run("--list")
@@ -68,7 +70,10 @@ with tempfile.TemporaryDirectory() as temporary:
     argv_log.unlink()
     empty = run()
     assert empty.returncode == 0, empty.stderr
-    assert json.loads(argv_log.read_text()) == ["--gtk-single-instance=false", "--custom-shader="]
+    assert json.loads(argv_log.read_text()) == [
+        "--gtk-single-instance=false",
+        "--custom-shader=",
+    ]
 
     argv_log.unlink()
     invalid = run("survey", "not-a-shader")

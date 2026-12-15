@@ -23,7 +23,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
     vec4 src = texture(iChannel0, fragCoord / iResolution.xy);
     vec2 p = (fragCoord - iResolution.xy * vec2(0.65, 0.39))
-           / max(0.8, min(iResolution.x, iResolution.y) / 480.0);
+        / max(0.8, min(iResolution.x, iResolution.y) / 480.0);
     float t = iTime * speed;
     vec3 map = route(iBackgroundColor, iPalette[6], p, 95.0 + 5.0 * t);
     map = route(map, iPalette[1], vec2(p.y, -p.x), 48.0 - 3.0 * t);

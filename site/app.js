@@ -37,7 +37,9 @@ function makeItems(data) {
   const stacks = data.stacks.map((stack) => {
     const id = stack.shaders.join("+");
     const title = stack.shaders.map(titleFor).join(" + ");
-    const animated = stack.shaders.some((shader) => data.shaders[shader].animated);
+    const animated = stack.shaders.some(
+      (shader) => data.shaders[shader].animated,
+    );
     return {
       id,
       title,
@@ -56,10 +58,14 @@ function imagePath(id) {
 
 function setCapture(container, id, alt = "") {
   const thumbnail = !container.classList.contains("comparison-image");
-  const src = thumbnail ? `./thumbnails/${currentTheme}/${id}.webp` : imagePath(id);
+  const src = thumbnail
+    ? `./thumbnails/${currentTheme}/${id}.webp`
+    : imagePath(id);
   if (container.firstChild?.getAttribute("src") === src) return;
 
-  const hash = Uint8Array.from(atob(hashes[currentTheme][id]), c => c.charCodeAt(0));
+  const hash = Uint8Array.from(atob(hashes[currentTheme][id]), (c) =>
+    c.charCodeAt(0),
+  );
   container.style.backgroundImage = `url("${thumbHashToDataURL(hash)}")`;
   const image = new Image();
   image.alt = alt;
@@ -110,9 +116,13 @@ function matches(item, query) {
     item.category,
     ...item.shaders,
     ...item.shaders.map(titleFor),
-  ].join(" ").toLocaleLowerCase();
-  return (currentFilter === "all" || item.category === currentFilter)
-    && haystack.includes(query);
+  ]
+    .join(" ")
+    .toLocaleLowerCase();
+  return (
+    (currentFilter === "all" || item.category === currentFilter) &&
+    haystack.includes(query)
+  );
 }
 
 function renderGallery() {
@@ -122,7 +132,10 @@ function renderGallery() {
     item.card.hidden = !matches(item, query);
     if (!item.card.hidden) count++;
   }
-  resultsCount.textContent = count === items.length ? `${count} entries` : `${count} of ${items.length} entries`;
+  resultsCount.textContent =
+    count === items.length
+      ? `${count} entries`
+      : `${count} of ${items.length} entries`;
   emptyState.hidden = count !== 0;
 }
 
@@ -150,9 +163,15 @@ function appendComponent(item, shaderId) {
 
 function updateComparison() {
   const value = Number(range.value);
-  document.querySelector("#comparison-stage").style.setProperty("--split", `${value}%`);
-  document.querySelector(".comparison-divider").hidden = value === 0 || value === 100;
-  range.setAttribute("aria-valuetext", `${value}% shader, ${100 - value}% original`);
+  document
+    .querySelector("#comparison-stage")
+    .style.setProperty("--split", `${value}%`);
+  document.querySelector(".comparison-divider").hidden =
+    value === 0 || value === 100;
+  range.setAttribute(
+    "aria-valuetext",
+    `${value}% shader, ${100 - value}% original`,
+  );
 }
 
 function updateCommands(item) {
@@ -171,9 +190,11 @@ function renderDetail() {
     return;
   }
   detail.hidden = false;
-  document.querySelector("#detail-category").textContent = categoryNames[selected.category];
+  document.querySelector("#detail-category").textContent =
+    categoryNames[selected.category];
   document.querySelector("#detail-title").textContent = selected.title;
-  document.querySelector("#detail-description").textContent = selected.description;
+  document.querySelector("#detail-description").textContent =
+    selected.description;
   const badge = document.querySelector("#detail-animation");
   badge.textContent = selected.animated ? "Animated" : "Static";
 
@@ -193,12 +214,23 @@ function updateCaptures() {
   stopRecording?.();
   const before = document.querySelector("#comparison-original");
   const after = document.querySelector("#comparison-shader");
-  setCapture(before, "original", `Unshaded terminal capture in the ${currentTheme} theme`);
-  setCapture(after, selected.id, `${selected.title} terminal capture in the ${currentTheme} theme`);
+  setCapture(
+    before,
+    "original",
+    `Unshaded terminal capture in the ${currentTheme} theme`,
+  );
+  setCapture(
+    after,
+    selected.id,
+    `${selected.title} terminal capture in the ${currentTheme} theme`,
+  );
   const stage = document.querySelector("#comparison-stage");
   function linkTo(src, kind) {
     stage.href = src;
-    stage.setAttribute("aria-label", `Open full-size ${selected.title} ${kind} in a new tab`);
+    stage.setAttribute(
+      "aria-label",
+      `Open full-size ${selected.title} ${kind} in a new tab`,
+    );
   }
   linkTo(imagePath(selected.id), "screenshot");
   if (!selected.animated) return;
@@ -260,7 +292,7 @@ function updateCaptures() {
     // Autoplay may be blocked; leave the screenshot and manual play button available.
     video.play().catch(() => {});
   }
-  playback.onclick = () => video.paused ? play() : video.pause();
+  playback.onclick = () => (video.paused ? play() : video.pause());
   if (!reducedMotion.matches) play();
 }
 
@@ -288,7 +320,10 @@ function setTheme(theme) {
   currentTheme = theme;
   document.documentElement.dataset.theme = theme;
   for (const button of document.querySelectorAll("[data-theme-choice]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.themeChoice === theme),
+    );
   }
   for (const item of items) {
     setCapture(item.card.querySelector(".capture"), item.id);
@@ -297,19 +332,30 @@ function setTheme(theme) {
 }
 
 function navigate(event) {
-  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey
-      || event.metaKey || event.shiftKey || event.target.isContentEditable
-      || event.target.closest("dialog, input, textarea, select")) return;
+  if (
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.target.isContentEditable ||
+    event.target.closest("dialog, input, textarea, select")
+  )
+    return;
 
   const next = ["j", "ArrowDown", "ArrowRight"].includes(event.key);
   if (!next && !["k", "ArrowUp", "ArrowLeft"].includes(event.key)) return;
 
-  const visible = items.filter(item => !item.card.hidden);
+  const visible = items.filter((item) => !item.card.hidden);
   if (!visible.length) return;
   event.preventDefault();
-  const current = visible.find(item => item.card === event.target) ?? selected;
+  const current =
+    visible.find((item) => item.card === event.target) ?? selected;
   const index = visible.indexOf(current);
-  const target = next ? visible[index + 1] ?? visible[0] : visible.at(index <= 0 ? -1 : index - 1);
+  const target = next
+    ? (visible[index + 1] ?? visible[0])
+    : visible.at(index <= 0 ? -1 : index - 1);
   location.hash = encodeURIComponent(target.id);
 }
 
@@ -324,9 +370,12 @@ function setupDocuments() {
     });
   }
 
-  for (const link of document.querySelectorAll('footer a[aria-haspopup="dialog"]')) {
+  for (const link of document.querySelectorAll(
+    'footer a[aria-haspopup="dialog"]',
+  )) {
     link.addEventListener("click", async (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return;
       event.preventDefault();
       title.textContent = link.textContent;
       const html = link.dataset.html;
@@ -338,7 +387,8 @@ function setupDocuments() {
 
       try {
         const response = await fetch(html || link.href);
-        if (!response.ok) throw new Error(`Document request failed: ${response.status}`);
+        if (!response.ok)
+          throw new Error(`Document request failed: ${response.status}`);
         const content = await response.text();
         if (html) {
           text.innerHTML = content;
@@ -376,7 +426,10 @@ function setupControls() {
     button.addEventListener("click", () => {
       const theme = button.dataset.themeChoice;
       if (theme === currentTheme) return;
-      if (document.startViewTransition && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      if (
+        document.startViewTransition &&
+        matchMedia("(prefers-reduced-motion: no-preference)").matches
+      ) {
         document.startViewTransition(() => setTheme(theme));
       } else {
         setTheme(theme);
@@ -400,7 +453,8 @@ function setupControls() {
       } catch {
         field.focus();
         field.select();
-        status.textContent = "Clipboard unavailable. The text is selected so you can copy it.";
+        status.textContent =
+          "Clipboard unavailable. The text is selected so you can copy it.";
       }
     });
   }
@@ -422,7 +476,8 @@ async function start() {
     renderGallery();
     selectFromHash();
   } catch (error) {
-    document.querySelector("#results-heading").textContent = "Gallery unavailable";
+    document.querySelector("#results-heading").textContent =
+      "Gallery unavailable";
     emptyState.hidden = false;
     emptyState.textContent = `Could not load the gallery catalog. ${error.message}`;
   }

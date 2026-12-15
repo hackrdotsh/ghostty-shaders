@@ -2,24 +2,28 @@
 const float MIN_JUMP = 3.0; // In line heights
 const float DURATION = 0.44;
 
-float box(vec2 p, vec2 size) {
+float box(vec2 p, vec2 size)
+{
     vec2 d = abs(p) - size;
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
 }
 
-void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+void mainImage(out vec4 fragColor, in vec2 fragCoord)
+{
     fragColor = texture(iChannel0, fragCoord / iResolution.xy);
     float t = (iTime - iTimeCursorChange) / DURATION;
     float unit = max(iCurrentCursor.w, 2.0 * iCurrentCursor.z);
     vec2 start = iPreviousCursor.xy + iPreviousCursor.zw * vec2(0.5, -0.5);
     vec2 jump = iCurrentCursor.xy + iCurrentCursor.zw * vec2(0.5, -0.5) - start;
     float span = length(jump);
-    if (t >= 1.0 || unit <= 0.0 || span < MIN_JUMP * unit || iPreviousCursor.w <= 0.0) return;
+    if (t >= 1.0 || unit <= 0.0 || span < MIN_JUMP * unit || iPreviousCursor.w <= 0.0)
+        return;
 
     vec2 dir = jump / span;
     vec2 p = (fragCoord - start) * mat2(dir, vec2(-dir.y, dir.x)) / unit;
     float end = span / unit;
-    if (p.x < 0.0 || p.x > end || abs(p.y) > 2.0) return;
+    if (p.x < 0.0 || p.x > end || abs(p.y) > 2.0)
+        return;
     float x = p.x - end * (1.0 - pow(1.0 - t, 3.0));
     float gap = 1.32 * smoothstep(0.0, min(10.0, end), -x);
     float y = abs(p.y) - gap;

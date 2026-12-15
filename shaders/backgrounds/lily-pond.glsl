@@ -18,20 +18,22 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     float rings = 0.0;
     for (int i = 0; i < 3; ++i) {
         vec2 center = vec2(-32.0, 13.0);
-        if (i == 1) center = iResolution.xy * vec2(0.49, 0.29) / unit;
-        if (i == 2) center = iResolution.xy * vec2(0.60, -0.16) / unit;
+        if (i == 1)
+            center = iResolution.xy * vec2(0.49, 0.29) / unit;
+        if (i == 2)
+            center = iResolution.xy * vec2(0.60, -0.16) / unit;
         float age = fract(iTime * speed / 26.0 + 0.27 * float(i) + 0.38);
         float r = length((p - center) * vec2(1.0, 1.42));
         float d = r - 148.0 * age;
         float crest = abs(d - 13.0 * clamp(round(d / 13.0), -2.0, 0.0));
         rings += (1.0 - smoothstep(0.0, 1.7, crest)) * smoothstep(0.0, 0.22, age)
-               * (1.0 - smoothstep(0.45, 1.0, age));
+            * (1.0 - smoothstep(0.45, 1.0, age));
     }
     vec3 pond = mix(iBackgroundColor, mix(iPalette[6], iForegroundColor, 0.5), 0.125 * rings);
     float leaves = 0.16 * pad(p + vec2(31, -9), 33.0, -0.38)
-                 + 0.21 * pad(p - vec2(19, -19), 24.0, 2.1)
-                 + 0.13 * pad(p - vec2(40, 17), 14.0, 0.6)
-                 + 0.16 * pad(p + vec2(47, 39), 11.0, 1.1);
+        + 0.21 * pad(p - vec2(19, -19), 24.0, 2.1)
+        + 0.13 * pad(p - vec2(40, 17), 14.0, 0.6)
+        + 0.16 * pad(p + vec2(47, 39), 11.0, 1.1);
     pond = mix(pond, mix(iPalette[2], iForegroundColor, 0.25), leaves);
     float a = atan(p.y, p.x + 0.001);
     float r = length(p);

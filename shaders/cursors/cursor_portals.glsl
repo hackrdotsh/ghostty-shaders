@@ -2,20 +2,24 @@
 const float MIN_JUMP = 3.0; // In line heights
 const float DURATION = 0.38;
 
-void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+void mainImage(out vec4 fragColor, in vec2 fragCoord)
+{
     fragColor = texture(iChannel0, fragCoord / iResolution.xy);
     float t = (iTime - iTimeCursorChange) / DURATION;
     float unit = max(iCurrentCursor.w, 2.0 * iCurrentCursor.z);
     vec2 start = iPreviousCursor.xy + iPreviousCursor.zw * vec2(0.5, -0.5);
     vec2 jump = iCurrentCursor.xy + iCurrentCursor.zw * vec2(0.5, -0.5) - start;
     float span = length(jump);
-    if (t >= 1.0 || unit <= 0.0 || span < MIN_JUMP * unit || iPreviousCursor.w <= 0.0) return;
+    if (t >= 1.0 || unit <= 0.0 || span < MIN_JUMP * unit || iPreviousCursor.w <= 0.0)
+        return;
 
     vec2 dir = jump / span;
     vec2 p = (fragCoord - start) * mat2(dir, vec2(-dir.y, dir.x)) / unit;
     bool arrival = p.x > 0.5 * span / unit;
-    if (arrival) p.x = span / unit - p.x;
-    if (abs(p.x) > 2.4 || abs(p.y) > 2.4) return;
+    if (arrival)
+        p.x = span / unit - p.x;
+    if (abs(p.x) > 2.4 || abs(p.y) > 2.4)
+        return;
 
     vec3 color = arrival ? vec3(0.04, 0.69, 0.96) : vec3(1.0, 0.39, 0.08);
     float closeTime = smoothstep(arrival ? 0.36 : 0.12, arrival ? 1.0 : 0.76, t);

@@ -5,10 +5,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
     vec4 src = texture(iChannel0, fragCoord / iResolution.xy);
     const float bayer[16] = float[16](
-         0,  8,  2, 10,
-        12,  4, 14,  6,
-         3, 11,  1,  9,
-        15,  7, 13,  5);
+        0, 8, 2, 10,
+        12, 4, 14, 6,
+        3, 11, 1, 9,
+        15, 7, 13, 5);
     ivec2 cell = ivec2(mod(floor(fragCoord), 4.0));
     float threshold = (bayer[cell.x + 4 * cell.y] + 0.5) / 16.0;
     // Dither in display space so dark themes keep their shadow detail.

@@ -14,12 +14,24 @@ for (const theme of ["dark", "light"]) {
     const id = file.slice(0, -4);
     const pixels = execFileSync("magick", [
       `${gallery}/${theme}/${file}`,
-      "-resize", "550x330", "-quality", "85", "-write", `${directory}/${id}.webp`,
-      "-resize", "100x60!", "-depth", "8", "rgba:-",
+      "-resize",
+      "550x330",
+      "-quality",
+      "85",
+      "-write",
+      `${directory}/${id}.webp`,
+      "-resize",
+      "100x60!",
+      "-depth",
+      "8",
+      "rgba:-",
     ]);
     const hash = rgbaToThumbHash(100, 60, pixels);
     hashes[theme][id] = Buffer.from(hash).toString("base64");
   }
 }
 
-writeFileSync(`${output}/hashes.js`, `export default ${JSON.stringify(hashes)};\n`);
+writeFileSync(
+  `${output}/hashes.js`,
+  `export default ${JSON.stringify(hashes)};\n`,
+);

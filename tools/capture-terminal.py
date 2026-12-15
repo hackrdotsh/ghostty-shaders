@@ -20,7 +20,9 @@ def row(text="", code=None):
     return f"│ {content} │"
 
 
-rows, columns, _, _ = struct.unpack("HHHH", fcntl.ioctl(sys.stdout.fileno(), termios.TIOCGWINSZ, bytes(8)))
+rows, columns, _, _ = struct.unpack(
+    "HHHH", fcntl.ioctl(sys.stdout.fileno(), termios.TIOCGWINSZ, bytes(8))
+)
 Path(os.environ["SIZE_FILE"]).write_text(f"{columns}x{rows}")
 
 rule = "─" * (columns - 2)
@@ -44,6 +46,7 @@ lines += [
     f"└{rule}┘",
 ]
 
+
 def screenshot(path):
     subprocess.run(
         [os.environ["MAGICK_BIN"], "import", "-window", "root", path],
@@ -65,13 +68,39 @@ time.sleep(0.8)
 if mode == "video":
     duration = 3
     recording = shot.with_suffix(".tmp.mp4")
-    with subprocess.Popen([
-        "ffmpeg", "-nostdin", "-loglevel", "error",
-        "-f", "x11grab", "-draw_mouse", "0", "-video_size", os.environ["RESOLUTION"],
-        "-framerate", "30", "-i", os.environ["DISPLAY"], "-t", str(duration),
-        "-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "17",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", recording,
-    ]) as recorder:
+    with subprocess.Popen(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-loglevel",
+            "error",
+            "-f",
+            "x11grab",
+            "-draw_mouse",
+            "0",
+            "-video_size",
+            os.environ["RESOLUTION"],
+            "-framerate",
+            "30",
+            "-i",
+            os.environ["DISPLAY"],
+            "-t",
+            str(duration),
+            "-c:v",
+            "libx264",
+            "-threads",
+            "2",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "17",
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            recording,
+        ]
+    ) as recorder:
         try:
             time.sleep(duration / 2)
             jump()

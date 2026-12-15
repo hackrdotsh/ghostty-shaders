@@ -17,14 +17,18 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     vec2 uv = fragCoord / iResolution.xy;
     vec2 dc = abs(0.5 - uv);
     dc *= dc;
-    
+
     // warp the fragment coordinates
-    uv.x -= 0.5; uv.x *= 1.0 + (dc.y * (0.3 * warp)); uv.x += 0.5;
-    uv.y -= 0.5; uv.y *= 1.0 + (dc.x * (0.4 * warp)); uv.y += 0.5;
+    uv.x -= 0.5;
+    uv.x *= 1.0 + (dc.y * (0.3 * warp));
+    uv.x += 0.5;
+    uv.y -= 0.5;
+    uv.y *= 1.0 + (dc.x * (0.4 * warp));
+    uv.y += 0.5;
 
     // Use the warped pixel height so scanlines curve with the image.
     float apply = abs(sin(uv.y * iResolution.y) * 0.25 * scan);
-        
+
     // sample the texture
     vec3 color = texture(iChannel0, uv).rgb;
 

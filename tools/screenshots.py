@@ -59,7 +59,16 @@ def environment(tmp, display):
 
 def start_xvfb():
     server = sp.Popen(
-        [os.environ["XVFB_BIN"], "-displayfd", "1", "-screen", "0", f"{RESOLUTION}x24", "-nolisten", "tcp"],
+        [
+            os.environ["XVFB_BIN"],
+            "-displayfd",
+            "1",
+            "-screen",
+            "0",
+            f"{RESOLUTION}x24",
+            "-nolisten",
+            "tcp",
+        ],
         stdout=sp.PIPE,
         stderr=sp.PIPE,
         text=True,
@@ -68,7 +77,11 @@ def start_xvfb():
         readable, _, _ = select.select([server.stdout], [], [], 10)
         display = server.stdout.readline().strip() if readable else ""
         if not display.isdigit() or server.poll() is not None:
-            detail = server.stderr.read() if server.poll() is not None else "startup timed out"
+            detail = (
+                server.stderr.read()
+                if server.poll() is not None
+                else "startup timed out"
+            )
             raise RuntimeError(f"Xvfb failed to start: {detail}")
         return server, display
     except Exception:
@@ -98,14 +111,18 @@ def stop_xvfb(server):
 def render(recipe, names, animated, shader_dir, output):
     output.mkdir(parents=True, exist_ok=True)
     shader_paths = [shader_dir / f"{name}.glsl" for name in names]
-    delay = next((CURSOR_DELAYS[name] for name in names if name in CURSOR_DELAYS), "0.045")
+    delay = next(
+        (CURSOR_DELAYS[name] for name in names if name in CURSOR_DELAYS), "0.045"
+    )
 
     with tempfile.TemporaryDirectory(prefix="ghostty-capture-") as directory:
         tmp = Path(directory)
         server, display = start_xvfb()
         try:
             env = environment(tmp, display)
-            env["CAPTURE_MODE"] = "video" if animated else "original" if not names else "still"
+            env["CAPTURE_MODE"] = (
+                "video" if animated else "original" if not names else "still"
+            )
             env["RESOLUTION"] = RESOLUTION
             for output_theme, theme in THEMES.items():
                 shot = tmp / f"{output_theme}.png"
@@ -137,21 +154,38 @@ def render(recipe, names, animated, shader_dir, output):
                     sys.executable,
                     os.environ["CAPTURE_SCRIPT"],
                 ]
-                result = sp.run(command, env=env, capture_output=True, text=True, timeout=45)
+                result = sp.run(
+                    command, env=env, capture_output=True, text=True, timeout=45
+                )
                 log = result.stderr
                 if result.returncode:
-                    raise RuntimeError(f"{recipe} ({theme}) exited {result.returncode}:\n{log[-4000:]}")
+                    raise RuntimeError(
+                        f"{recipe} ({theme}) exited {result.returncode}:\n{log[-4000:]}"
+                    )
                 dimensions = Path(env["SIZE_FILE"]).read_text()
                 if dimensions != "64x20":
-                    raise RuntimeError(f"{recipe} ({theme}) got a {dimensions} terminal grid, expected 64x20")
+                    raise RuntimeError(
+                        f"{recipe} ({theme}) got a {dimensions} terminal grid, expected 64x20"
+                    )
                 if "EGL vendor=Mesa Project" not in log or "loaded OpenGL" not in log:
-                    raise RuntimeError(f"{recipe} ({theme}) did not use Mesa OpenGL:\n{log[-4000:]}")
+                    raise RuntimeError(
+                        f"{recipe} ({theme}) did not use Mesa OpenGL:\n{log[-4000:]}"
+                    )
                 if "font regular: FantasqueSansM Nerd Font Mono Regular" not in log:
-                    raise RuntimeError(f"{recipe} ({theme}) did not select the bundled font:\n{log[-4000:]}")
+                    raise RuntimeError(
+                        f"{recipe} ({theme}) did not select the bundled font:\n{log[-4000:]}"
+                    )
                 if log.count("loaded custom shader path=") != len(shader_paths):
-                    raise RuntimeError(f"{recipe} ({theme}) loaded an unexpected shader set:\n{log[-4000:]}")
-                if any(f"loaded custom shader path={path}" not in log for path in shader_paths):
-                    raise RuntimeError(f"{recipe} ({theme}) did not load the requested shaders:\n{log[-4000:]}")
+                    raise RuntimeError(
+                        f"{recipe} ({theme}) loaded an unexpected shader set:\n{log[-4000:]}"
+                    )
+                if any(
+                    f"loaded custom shader path={path}" not in log
+                    for path in shader_paths
+                ):
+                    raise RuntimeError(
+                        f"{recipe} ({theme}) did not load the requested shaders:\n{log[-4000:]}"
+                    )
                 errors = [
                     line
                     for line in log.splitlines()
@@ -159,10 +193,19 @@ def render(recipe, names, animated, shader_dir, output):
                     and "warning:" not in line
                 ]
                 if errors:
-                    raise RuntimeError(f"{recipe} ({theme}) reported a renderer or shader error:\n" + "\n".join(errors))
+                    raise RuntimeError(
+                        f"{recipe} ({theme}) reported a renderer or shader error:\n"
+                        + "\n".join(errors)
+                    )
 
                 identify = sp.check_output(
-                    [os.environ["MAGICK_BIN"], "identify", "-format", "%wx%h %k", str(shot)],
+                    [
+                        os.environ["MAGICK_BIN"],
+                        "identify",
+                        "-format",
+                        "%wx%h %k",
+                        str(shot),
+                    ],
                     text=True,
                 )
                 dimensions, colors = identify.split()
@@ -174,9 +217,13 @@ def render(recipe, names, animated, shader_dir, output):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(shot, target)
                 if animated:
-                    shutil.copyfile(shot.with_suffix(".mp4"), target.with_suffix(".mp4"))
+                    shutil.copyfile(
+                        shot.with_suffix(".mp4"), target.with_suffix(".mp4")
+                    )
                 elif not names:
-                    shutil.copyfile(tmp / "start.png", target.with_name("original-start.png"))
+                    shutil.copyfile(
+                        tmp / "start.png", target.with_name("original-start.png")
+                    )
         finally:
             stop_xvfb(server)
     print(recipe, flush=True)
@@ -186,18 +233,28 @@ def main():
     parser = argparse.ArgumentParser(
         description="Capture dark and light PNGs and MP4 loops for animated Ghostty shaders."
     )
-    parser.add_argument("recipes", nargs="*", help="shader IDs or ordered + joined stack IDs")
     parser.add_argument(
-        "-j", dest="jobs", type=int, default=3, help="parallel private Xvfb displays (default: 3)"
+        "recipes", nargs="*", help="shader IDs or ordered + joined stack IDs"
     )
-    parser.add_argument("--output", default="./gallery", help="output directory (default: ./gallery)")
+    parser.add_argument(
+        "-j",
+        dest="jobs",
+        type=int,
+        default=3,
+        help="parallel private Xvfb displays (default: 3)",
+    )
+    parser.add_argument(
+        "--output", default="./gallery", help="output directory (default: ./gallery)"
+    )
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("-j must be at least 1")
 
     catalog = json.loads(Path(os.environ["CATALOG_FILE"]).read_text())
     shader_metadata = catalog["shaders"]
-    stacks = {"+".join(stack["shaders"]): stack["shaders"] for stack in catalog["stacks"]}
+    stacks = {
+        "+".join(stack["shaders"]): stack["shaders"] for stack in catalog["stacks"]
+    }
     all_ids = ["original", *shader_metadata, *stacks]
     requested = list(dict.fromkeys(args.recipes or all_ids))
     shaders = {}
@@ -213,9 +270,13 @@ def main():
 
     shader_dir = Path(os.environ["SHADER_DIR"])
     for recipe, names in shaders.items():
-        missing = [name for name in names if not (shader_dir / f"{name}.glsl").is_file()]
+        missing = [
+            name for name in names if not (shader_dir / f"{name}.glsl").is_file()
+        ]
         if missing:
-            parser.error(f"{recipe} is missing packaged shader files: {', '.join(missing)}")
+            parser.error(
+                f"{recipe} is missing packaged shader files: {', '.join(missing)}"
+            )
 
     output = Path(args.output).expanduser().resolve()
     errors = []
@@ -223,7 +284,9 @@ def main():
         jobs = []
         for recipe, names in shaders.items():
             animated = any(shader_metadata[name]["animated"] for name in names)
-            jobs.append(pool.submit(render, recipe, names, animated, shader_dir, output))
+            jobs.append(
+                pool.submit(render, recipe, names, animated, shader_dir, output)
+            )
         for job in as_completed(jobs):
             try:
                 job.result()

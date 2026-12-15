@@ -31,9 +31,16 @@ categories = {"backgrounds", "cursors", "displays", "filters"}
 for shader_id, metadata in shaders.items():
     if set(("title", "category", "description", "animated")) - set(metadata):
         raise SystemExit(f"missing metadata for {shader_id}")
-    if metadata["category"] not in categories or by_id[shader_id].parent.name != metadata["category"]:
+    if (
+        metadata["category"] not in categories
+        or by_id[shader_id].parent.name != metadata["category"]
+    ):
         raise SystemExit(f"category mismatch for {shader_id}")
-    if not metadata["title"] or not metadata["description"] or type(metadata["animated"]) is not bool:
+    if (
+        not metadata["title"]
+        or not metadata["description"]
+        or type(metadata["animated"]) is not bool
+    ):
         raise SystemExit(f"invalid metadata for {shader_id}")
 
 stacks = catalog["stacks"]

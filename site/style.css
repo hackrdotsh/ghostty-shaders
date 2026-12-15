@@ -233,7 +233,9 @@ input::placeholder {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
-  box-shadow: 0 2px 4px var(--shadow), 0 6px 16px -6px var(--shadow);
+  box-shadow:
+    0 2px 4px var(--shadow),
+    0 6px 16px -6px var(--shadow);
 }
 
 .card {
@@ -244,7 +246,9 @@ input::placeholder {
 
 .detail,
 .card:is(:hover, :focus-visible) {
-  box-shadow: 0 3px 6px var(--shadow), 0 14px 32px -10px var(--shadow);
+  box-shadow:
+    0 3px 6px var(--shadow),
+    0 14px 32px -10px var(--shadow);
 }
 
 .card:hover {
@@ -279,11 +283,17 @@ input::placeholder {
   }
 
   .card {
-    transition: border-color 160ms, box-shadow 160ms, translate 160ms;
+    transition:
+      border-color 160ms,
+      box-shadow 160ms,
+      translate 160ms;
   }
 
   button {
-    transition: border-color 150ms, background-color 150ms, color 150ms;
+    transition:
+      border-color 150ms,
+      background-color 150ms,
+      color 150ms;
   }
 
   @media (hover: hover) {
@@ -602,7 +612,9 @@ html:has(dialog:modal) {
   overscroll-behavior: contain;
   margin: 0;
   padding: 20px;
-  font: 0.82rem/1.6 ui-monospace, monospace;
+  font:
+    0.82rem/1.6 ui-monospace,
+    monospace;
 }
 
 .document-body pre {

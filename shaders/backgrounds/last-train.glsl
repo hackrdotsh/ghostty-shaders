@@ -10,8 +10,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     vec3 sky = mix(iPalette[5], iPalette[3], day);
     vec3 hill = mix(iForegroundColor, iPalette[4], 0.6);
     float horizon = min(44.0, size.y * 0.18);
-    float farRidge = horizon * (0.70 + 0.16 * sin(p.x * 0.056)
-                        + 0.10 * cos(p.x * 0.13) + 0.035 * sin(p.x * 0.41));
+    float farRidge = horizon * (0.70 + 0.16 * sin(p.x * 0.056) + 0.10 * cos(p.x * 0.13) + 0.035 * sin(p.x * 0.41));
     float nearRidge = horizon * (0.34 + 0.14 * cos(p.x * 0.074) + 0.05 * sin(p.x * 0.23));
     vec3 scene = mix(iBackgroundColor, sky, 0.10 * (1.0 - smoothstep(0.0, 2.4 * horizon, p.y)));
 

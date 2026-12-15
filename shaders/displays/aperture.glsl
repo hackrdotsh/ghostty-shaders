@@ -6,8 +6,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     vec2 uv = fragCoord / iResolution.xy;
     vec4 src = texture(iChannel0, uv);
     vec2 dx = vec2(1.0 / iResolution.x, 0.0);
-    vec3 beam = 0.5 * (texture(iChannel0, max(uv - dx, dx * 0.5)).rgb
-                     + texture(iChannel0, min(uv + dx, 1.0 - dx * 0.5)).rgb);
+    vec3 beam = 0.5 * (texture(iChannel0, max(uv - dx, dx * 0.5)).rgb + texture(iChannel0, min(uv + dx, 1.0 - dx * 0.5)).rgb);
     float column = mod(floor(fragCoord.x), 3.0);
     vec3 grille = 1.0 - step(0.5, abs(column - vec3(0, 1, 2)));
     vec2 p = 2.0 * uv - 1.0;
