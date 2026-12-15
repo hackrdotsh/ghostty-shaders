@@ -115,7 +115,7 @@ p {
 }
 
 .lede {
-  max-width: 58ch;
+  max-width: 85ch;
   margin-bottom: 0;
   color: var(--muted);
   font-size: 1.05rem;
@@ -195,14 +195,10 @@ input::placeholder {
   opacity: 1;
 }
 
-.filters button,
-.copy-button {
+.filters button {
   padding: 9px 14px;
   font-size: 0.9rem;
   font-weight: 550;
-}
-
-.filters button {
   color: var(--muted);
 }
 
@@ -342,41 +338,61 @@ input::placeholder {
 }
 
 .detail {
-  --padding: clamp(12px, 4vw, 28px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(22rem, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 16px 24px;
   outline: none;
-  max-width: calc(1100px + 2 * var(--padding) + 2px);
-  margin: 24px auto 0;
-  padding: var(--padding);
+  margin-top: 16px;
+  padding: clamp(12px, 4vw, 20px);
   border-radius: 16px;
 }
 
 #back-to-gallery {
-  margin-bottom: 16px;
   padding: 8px 13px;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 
 .detail-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 28px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
 }
 
-.eyebrow {
-  margin-bottom: 4px;
+.detail-heading h2,
+.detail-heading .lede {
+  grid-column: 1 / -1;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (width > 64rem) {
+  .comparison {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .lede {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
 }
 
 .detail-heading h2 {
-  margin-bottom: 8px;
-  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  margin-bottom: 4px;
+  font-size: clamp(1.6rem, 3vw, 2rem);
   letter-spacing: -0.055em;
 }
 
-.comparison h3,
 .detail-columns h3 {
-  font-size: 1.15rem;
+  margin-bottom: 8px;
+  font-size: 1.05rem;
   letter-spacing: -0.025em;
 }
 
@@ -440,16 +456,13 @@ input[type="range"] {
 
 .detail-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 34px;
-  margin-top: 34px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+  align-content: start;
+  gap: 20px;
 }
 
 .components-list {
   display: grid;
-  gap: 10px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -458,9 +471,11 @@ input[type="range"] {
 .components-list li {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 14px;
-  padding: 12px;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
   border: 1px solid var(--line);
   border-radius: 9px;
 }
@@ -474,16 +489,20 @@ input[type="range"] {
 
 .commands {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   align-content: start;
-  gap: 9px;
+  gap: 6px;
 }
 
-.commands h3 {
-  margin-bottom: 4px;
+.commands h3,
+.commands textarea,
+.copy-status {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .commands label {
-  margin-top: 8px;
   color: var(--muted);
   font-size: 0.85rem;
 }
@@ -497,12 +516,13 @@ textarea {
 }
 
 .copy-button {
-  justify-self: start;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 550;
 }
 
 .copy-status {
   min-height: 1.4em;
-  margin: 0;
   color: var(--muted);
   font-size: 0.82rem;
 }
@@ -531,6 +551,19 @@ footer nav {
 
 [hidden] {
   display: none !important;
+}
+
+@media (max-width: 64rem) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .detail-columns {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
 }
 
 @media (max-width: 900px) {
@@ -568,27 +601,6 @@ footer nav {
   .gallery-grid {
     grid-template-columns: 1fr;
     gap: 14px;
-  }
-
-  .detail-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-
-  .comparison h3 {
-    margin-bottom: 16px;
-  }
-
-  .detail-columns {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .components-list li {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   footer {

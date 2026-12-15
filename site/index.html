@@ -25,18 +25,17 @@
 
     <main>
       <section id="detail" class="detail" hidden aria-labelledby="detail-title" tabindex="-1">
-        <button type="button" id="back-to-gallery">← Back to gallery</button>
         <div class="detail-heading">
-          <div>
-            <p id="detail-category" class="eyebrow"></p>
-            <h2 id="detail-title"></h2>
-            <p id="detail-description" class="lede"></p>
+          <div class="detail-meta">
+            <span id="detail-category" class="eyebrow"></span>
+            <span id="detail-animation" class="badge"></span>
           </div>
-          <span id="detail-animation" class="badge"></span>
+          <button type="button" id="back-to-gallery">← Back to gallery</button>
+          <h2 id="detail-title"></h2>
+          <p id="detail-description" class="lede"></p>
         </div>
 
-        <section class="comparison" aria-labelledby="comparison-title">
-          <h3 id="comparison-title">Compare</h3>
+        <section class="comparison" aria-label="Compare original and shader">
           <a id="comparison-stage" class="comparison-stage" target="_blank" rel="noopener">
             <div id="comparison-original" class="capture comparison-image"></div>
             <div id="comparison-shader" class="capture comparison-image comparison-overlay"></div>
@@ -53,16 +52,16 @@
           <section aria-labelledby="components-title">
             <h3 id="components-title">Shader files, in order</h3>
             <ul id="components-list" class="components-list"></ul>
-            <p class="hint">Download each file, then place it in <code>~/.config/ghostty/shaders/</code>.</p>
+            <p class="hint">Save to <code>~/.config/ghostty/shaders/</code></p>
           </section>
           <section class="commands" aria-labelledby="try-title">
             <h3 id="try-title">Try in Ghostty</h3>
             <label for="preview-command">Preview command</label>
+            <button type="button" class="copy-button" data-copy="preview-command" aria-label="Copy preview command">Copy</button>
             <textarea id="preview-command" readonly rows="2" spellcheck="false"></textarea>
-            <button type="button" class="copy-button" data-copy="preview-command">Copy command</button>
             <label for="config-lines">Ghostty config</label>
+            <button type="button" class="copy-button" data-copy="config-lines" aria-label="Copy config lines">Copy</button>
             <textarea id="config-lines" readonly rows="3" spellcheck="false"></textarea>
-            <button type="button" class="copy-button" data-copy="config-lines">Copy config lines</button>
             <p class="copy-status" aria-live="polite"></p>
           </section>
         </div>
