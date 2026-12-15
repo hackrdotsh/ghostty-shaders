@@ -91,11 +91,6 @@ and slightly misaligned ink plates.
 
 ## Cursor trails
 
-**`in-game-crt-cursor in-game-crt`** — The companion cursor shader draws
-its trail before the CRT pass.
-
-![In-game cursor and CRT](previews/stacks/in-game-crt-cursor+in-game-crt.png)
-
 **`last-train cursor_blaze afterglow`** — A stationary landscape with
 animation concentrated on cursor movement.
 
