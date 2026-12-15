@@ -1,6 +1,6 @@
 // Pocket atlas: contour lines, heavier index contours and survey crosses.
 const float strength = 1.0;
-const float speed = 1.0; // Set to zero for the original static map.
+const float speed = 1.15; // Set to zero for the original static map.
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {

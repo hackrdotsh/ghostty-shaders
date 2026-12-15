@@ -1,6 +1,6 @@
 // Woodblock pond. Expanding rings slip underneath notched lily pads.
 const float strength = 1.0;
-const float speed = 1.0;
+const float speed = 1.15;
 
 float pad(vec2 p, float radius, float angle)
 {

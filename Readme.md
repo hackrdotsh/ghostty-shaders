@@ -6,6 +6,7 @@ These shaders use Ghostty 1.4's theme colors. Each has a
 | Shader | Look |
 | --- | --- |
 | `afterglow.glsl` | Curved scanlines and a mint phosphor halo, with straight text |
+| `aperture.glsl` | Vertical RGB phosphor strips and shaded monitor glass |
 | `risograph.glsl` | Warm paper, halftone dots and a tiny red/cyan print offset |
 | `pocket.glsl` | Raised LCD lettering on teal or olive glass |
 
@@ -18,6 +19,7 @@ or `bettercrt` to the whole scene.
 ```sh
 ./shader.sh set night-watch afterglow
 ./shader.sh set survey bettercrt
+./shader.sh set outrun aperture
 ```
 
 Or use two `custom-shader` lines in the same order in your Ghostty config.
@@ -29,9 +31,13 @@ Or use two `custom-shader` lines in the same order in your Ghostty config.
 | `night-watch.glsl` | A lighthouse beam sweeps over rippling water |
 | `lily-pond.glsl` | Ripples spread beneath lily pads and a flower |
 | `last-train.glsl` | Static pixel hills under a sun or a crescent moon and stars |
+| `interchange.glsl` | Tiny trains follow four colored routes through a transit map |
+| `firefly.glsl` | Lantern bugs drift and pulse over cut-paper evergreens |
+| `outrun.glsl` | A perspective grid rolls toward a striped sunset |
+| `patchwork.glsl` | Static quilt of arcs, stripes and petals in theme colors |
 
-Set `speed` to `0.0` in an animated background to freeze it, or `0.5` for
-half speed. Ghostty animates focused terminals by default. For a completely
+Animated backgrounds default to `speed = 1.15`. Set it to `0.0` to freeze
+the scene or `1.0` for the original pace. Ghostty animates focused terminals by default. For a completely
 static stack, set `custom-shader-animation = false` to avoid continuous redraws.
 
 ## Installation

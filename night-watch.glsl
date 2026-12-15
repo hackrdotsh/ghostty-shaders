@@ -1,6 +1,6 @@
 // A lighthouse, a slow sweep across the bay and a broken reflection.
 const float strength = 1.0;
-const float speed = 1.0;
+const float speed = 1.15;
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
