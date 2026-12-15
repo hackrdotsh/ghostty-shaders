@@ -318,6 +318,7 @@ input::placeholder {
 
 .detail {
   --padding: clamp(12px, 4vw, 28px);
+  outline: none;
   max-width: calc(1100px + 2 * var(--padding) + 2px);
   margin: 24px auto 0;
   padding: var(--padding);
