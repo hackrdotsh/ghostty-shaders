@@ -100,12 +100,14 @@
       "title": "Cursor Liftoff",
       "category": "cursors",
       "description": "A pixel rocket scatters glowing embers.",
+      "trailDelayMs": 120,
       "animated": true
     },
     "cursor_pawprints": {
       "title": "Cursor Pawprints",
       "category": "cursors",
       "description": "Tiny cat tracks appear one paw at a time.",
+      "trailDelayMs": 130,
       "animated": true
     },
     "cursor_portals": {
@@ -124,24 +126,28 @@
       "title": "Cursor Sakura",
       "category": "cursors",
       "description": "Cherry blossoms unfurl along a branch and drift away.",
+      "trailDelayMs": 170,
       "animated": true
     },
     "cursor_santa": {
       "title": "Cursor Santa",
       "category": "cursors",
       "description": "Two galloping reindeer pull Santa's sleigh across cursor jumps.",
+      "trailDelayMs": 290,
       "animated": true
     },
     "cursor_score": {
       "title": "Cursor Score",
       "category": "cursors",
       "description": "Each jump writes a new melody on a rippling staff.",
+      "trailDelayMs": 130,
       "animated": true
     },
     "cursor_zipper": {
       "title": "Cursor Zipper",
       "category": "cursors",
       "description": "A brass pull unzips the terminal.",
+      "trailDelayMs": 110,
       "animated": true
     },
     "afterglow": {

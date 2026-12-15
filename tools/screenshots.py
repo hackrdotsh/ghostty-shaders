@@ -13,14 +13,6 @@ from pathlib import Path
 
 RESOLUTION = "1100x660"
 THEMES = {"dark": "Adventure", "light": "Tomorrow"}
-CURSOR_DELAYS = {
-    "cursor_liftoff": "0.12",
-    "cursor_zipper": "0.11",
-    "cursor_pawprints": "0.13",
-    "cursor_score": "0.13",
-    "cursor_sakura": "0.17",
-    "cursor_santa": "0.29",
-}
 
 
 def environment(tmp, display):
@@ -109,12 +101,12 @@ def stop_xvfb(server):
         server.wait()
 
 
-def render(recipe, names, animated, shader_dir, output):
+def render(recipe, names, shader_metadata, shader_dir, output):
     output.mkdir(parents=True, exist_ok=True)
     shader_paths = [shader_dir / f"{name}.glsl" for name in names]
-    delay = next(
-        (CURSOR_DELAYS[name] for name in names if name in CURSOR_DELAYS), "0.045"
-    )
+    metadata = [shader_metadata[name] for name in names]
+    animated = any(shader["animated"] for shader in metadata)
+    delay_ms = next((s["trailDelayMs"] for s in metadata if "trailDelayMs" in s), 45)
 
     with tempfile.TemporaryDirectory(prefix="ghostty-capture-") as directory:
         tmp = Path(directory)
@@ -129,7 +121,7 @@ def render(recipe, names, animated, shader_dir, output):
                 shot = tmp / f"{output_theme}.png"
                 env["SHOT"] = str(shot)
                 env["SIZE_FILE"] = str(tmp / f"{output_theme}.size")
-                env["TRAIL_DELAY"] = delay
+                env["TRAIL_DELAY"] = str(delay_ms / 1000)
                 command = [
                     os.environ["GHOSTTY_BIN"],
                     "--config-default-files=false",
@@ -284,9 +276,8 @@ def main():
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         jobs = []
         for recipe, names in shaders.items():
-            animated = any(shader_metadata[name]["animated"] for name in names)
             jobs.append(
-                pool.submit(render, recipe, names, animated, shader_dir, output)
+                pool.submit(render, recipe, names, shader_metadata, shader_dir, output)
             )
         for job in as_completed(jobs):
             try:

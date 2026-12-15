@@ -4,6 +4,17 @@ The `axiom-ghostty-shaders` cache is public and configured as a flake
 substituter in `flake.nix`. Its public signing key is not a secret. The cache's
 private write token must never be committed or printed in logs.
 
+## Gallery reuse
+
+Each shader and ordered stack has its own capture and thumbnail builds. Capture
+inputs include the recipe's GLSL files, `animated` flags and optional
+`trailDelayMs` overrides (default 45 ms). Editing titles or descriptions only
+updates the site. Changes to shared capture tools can invalidate all captures.
+
+The gallery and site link to cached media. Use `cp -RL result/. dist/` after
+`nix build .#site` to make a standalone copy, as the Pages workflow does.
+Use `nix build --dry-run .#site` to inspect cache misses.
+
 ## GitHub Actions
 
 The `pages.yml` workflow gives pushes to `main` the `production` environment;
