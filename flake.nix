@@ -104,6 +104,16 @@
         ++ map (stack: lib.concatStringsSep "+" stack.shaders) catalog.stacks;
       captureBetterCRT = capture "bettercrt" [ "bettercrt" ];
       gallery = capture "gallery" galleryIds;
+      site = pkgs.runCommand "ghostty-shaders-site" { } ''
+        mkdir -p "$out/shaders" "$out/gallery"
+        cp -r ${./site}/. "$out/"
+        cp ${./catalog.json} "$out/catalog.json"
+        cp -r ${gallery}/. "$out/gallery/"
+        cp -r ${shaders}/. "$out/shaders/"
+        cp ${./CREDITS.md} "$out/CREDITS.md"
+        cp ${./LICENSE} "$out/LICENSE"
+        cp ${./LICENSE-CC0.txt} "$out/LICENSE-CC0.txt"
+      '';
       catalogCheck = pkgs.runCommand "catalog-check" {
         nativeBuildInputs = [ pkgs.python3 ];
       } ''
@@ -127,7 +137,7 @@
     in
     {
       packages.${system} = {
-        inherit shaders preview screenshots gallery;
+        inherit shaders preview screenshots gallery site;
         default = shaders;
       };
 

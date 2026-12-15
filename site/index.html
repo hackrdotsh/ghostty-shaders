@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A curated collection of Ghostty shaders with real terminal captures.">
+    <title>Ghostty Shaders</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="./">Ghostty <span>Shaders</span></a>
+      <a class="quiet-link" href="./CREDITS.md">Credits &amp; licensing</a>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p id="collection-summary" class="eyebrow">Curated Ghostty shader collection</p>
+          <h1 id="page-title">A little more atmosphere.</h1>
+          <p class="lede">Real Ghostty captures, made for the space around your terminal text.</p>
+        </div>
+        <div class="theme-picker" role="group" aria-label="Capture theme">
+          <span class="control-label">Compare themes</span>
+          <div class="segmented">
+            <button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="true">
+              Adventure <span>Dark</span>
+            </button>
+            <button type="button" class="theme-button" data-theme-choice="light" aria-pressed="false">
+              Tomorrow <span>Light</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Find shaders">
+        <label class="search-label" for="search">Search the collection</label>
+        <div class="search-row">
+          <input id="search" type="search" autocomplete="off" placeholder="Name, effect, or component">
+          <button type="button" id="clear-search" class="secondary-button">Clear</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filter by category">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="backgrounds" aria-pressed="false">Backgrounds</button>
+          <button type="button" data-filter="cursors" aria-pressed="false">Cursors</button>
+          <button type="button" data-filter="displays" aria-pressed="false">Displays</button>
+          <button type="button" data-filter="filters" aria-pressed="false">Filters</button>
+          <button type="button" data-filter="stacks" aria-pressed="false">Stacks</button>
+        </div>
+      </section>
+
+      <section id="detail" class="detail" hidden aria-labelledby="detail-title">
+        <button type="button" id="back-to-gallery" class="back-link">← All shaders</button>
+        <div class="detail-heading">
+          <div>
+            <p id="detail-category" class="eyebrow"></p>
+            <h2 id="detail-title"></h2>
+            <p id="detail-description" class="lede"></p>
+          </div>
+          <span id="detail-animation" class="badge"></span>
+        </div>
+
+        <section class="comparison" aria-labelledby="comparison-title">
+          <div class="comparison-heading">
+            <h3 id="comparison-title">Before / after</h3>
+            <div class="full-size-links">
+              <a id="open-original" class="quiet-link" href="./gallery/dark/original.png" target="_blank" rel="noopener">Open original full size</a>
+              <a id="open-full-size" class="quiet-link" href="./gallery/dark/original.png" target="_blank" rel="noopener">Open capture full size</a>
+            </div>
+          </div>
+          <div id="comparison-stage" class="comparison-stage">
+            <img id="comparison-original" class="comparison-image" src="./gallery/dark/original.png" alt="">
+            <img id="comparison-shader" class="comparison-image comparison-overlay" src="./gallery/dark/original.png" alt="">
+            <span class="comparison-label label-after">Shader</span>
+            <span class="comparison-label label-before">Original</span>
+            <span class="comparison-divider" aria-hidden="true"></span>
+          </div>
+          <label class="range-label" for="comparison-range">Reveal the selected capture</label>
+          <input id="comparison-range" type="range" min="0" max="100" value="50" aria-describedby="comparison-help">
+          <p id="comparison-help" class="hint">Use the arrow keys, touch, or drag the handle.</p>
+        </section>
+
+        <div class="detail-columns">
+          <section aria-labelledby="components-title">
+            <h3 id="components-title">Shader files, in order</h3>
+            <ul id="components-list" class="components-list"></ul>
+            <p class="hint">Download each file, then place it in <code>~/.config/ghostty/shaders/</code>.</p>
+          </section>
+          <section class="commands" aria-labelledby="try-title">
+            <h3 id="try-title">Try this stack</h3>
+            <label for="preview-command">Preview command</label>
+            <textarea id="preview-command" readonly rows="2" spellcheck="false"></textarea>
+            <button type="button" class="copy-button" data-copy="preview-command">Copy command</button>
+            <label for="config-lines">Ghostty config</label>
+            <textarea id="config-lines" readonly rows="3" spellcheck="false"></textarea>
+            <button type="button" class="copy-button" data-copy="config-lines">Copy config lines</button>
+            <p class="copy-status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <section aria-labelledby="results-heading">
+        <div class="results-heading">
+          <h2 id="results-heading">The collection</h2>
+          <p id="results-count" aria-live="polite"></p>
+        </div>
+        <p id="empty-state" class="empty-state" hidden>
+          No shaders match that search. Try another name or clear the filters.
+        </p>
+        <div id="gallery" class="gallery-grid"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Made for Ghostty 1.4 and newer.</p>
+      <nav aria-label="Project documents">
+        <a href="./CREDITS.md">Credits</a>
+        <a href="./LICENSE">License scope</a>
+        <a href="./LICENSE-CC0.txt">CC0 1.0</a>
+      </nav>
+    </footer>
+  </body>
+</html>
