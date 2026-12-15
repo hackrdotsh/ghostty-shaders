@@ -8,29 +8,26 @@ static pixel landscape on a curved screen.
 
 ## Try a shader
 
-Use Ghostty 1.4 or newer. The switcher needs Bash 4+ and optionally `fzf`.
-From the repository directory:
+Use Ghostty 1.4 or newer. From this checkout:
 
 ```sh
-./shader.sh preview survey afterglow  # open a temporary window
-./shader.sh set survey afterglow      # save these two, in this order
-./shader.sh current                   # show the active paths
-./shader.sh list                      # list names, paths and previews
-./shader.sh off                       # remove the stack
+nix run . -- survey afterglow
+nix run .#preview -- ./shaders/displays/bettercrt.glsl
+nix run .#preview -- --list
+nix run .#preview -- --help
 ```
 
-Run `./shader.sh preview` without names for the picker. `set` and `off` edit
-`~/.config/ghostty/config`; set `GHOSTTY_CONFIG` to use another file.
-Reload Ghostty's configuration after saving. The switcher points at files in
-this checkout, so keep it in place.
+Arguments are applied in order; names may include the optional `.glsl`
+extension, and explicit paths are resolved from the current directory.
+Duplicates are allowed. Running `nix run .` without names opens an unshaded
+window. Preview opens a separate Ghostty using your normal config and never
+changes it.
 
-**Upgrading from the flat layout?** Run `./shader.sh current` to see your old
-stack, then reapply it with `./shader.sh set` and the same short names.
+**Upgrading from the flat layout?** If your config points into this checkout,
+update shader paths to `shaders/<category>/<name>.glsl`.
 
-If Nix manages your config, use `preview` to try stacks and update your
-declaration when you update the source pin. For example, `cursor_blaze.glsl`
-is now `shaders/cursors/cursor_blaze.glsl` and `bettercrt.glsl` is now
-`shaders/displays/bettercrt.glsl`.
+If Nix manages your config, run `nix run .#preview -- survey bettercrt` to try
+a stack, then update your declaration when you update the source pin.
 
 For manual installation, copy the files you want into `~/.config/ghostty/shaders/`
 and add one line per shader in application order:

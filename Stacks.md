@@ -10,11 +10,10 @@ type sharp.
 Each recipe is in application order. For example:
 
 ```sh
-./shader.sh preview night-watch afterglow
-./shader.sh set night-watch afterglow
+nix run .#preview -- night-watch afterglow
 ```
 
-The first command opens a temporary window; the second saves the stack.
+The command opens a temporary window with the selected stack.
 The previews show Catppuccin Mocha on the left and Latte on the right.
 Open an image at full size to compare scanlines and dithering.
 
