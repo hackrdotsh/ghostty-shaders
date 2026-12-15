@@ -47,6 +47,63 @@
           exec ${pkgs.python3}/bin/python3 ${./tools/preview.py} "$@"
         '';
       };
+      font = pkgs.nerd-fonts.fantasque-sans-mono;
+      fontConfig = pkgs.makeFontsConf { fontDirectories = [ font ]; };
+      renderInputs = [
+        pkgs.python3
+        pkgs.ghostty
+        pkgs.bash
+        pkgs.coreutils
+        pkgs.xvfb
+        pkgs.imagemagick
+        pkgs.mesa
+        pkgs.fontconfig
+        font
+      ];
+      renderEnv = ''
+        export SHADER_DIR=${shaders}
+        export CATALOG_FILE=${./catalog.json}
+        export CAPTURE_SCRIPT=${./tools/capture-terminal.py}
+        export GHOSTTY_BIN=${pkgs.ghostty}/bin/ghostty
+        export XVFB_BIN=${pkgs.xvfb}/bin/Xvfb
+        export MAGICK_BIN=${pkgs.imagemagick}/bin/magick
+        export FONTCONFIG_FILE=${fontConfig}
+        export FONTCONFIG_PATH=${pkgs.fontconfig}/etc/fonts
+        export LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri
+        export EGL_VENDOR_DIR=${pkgs.mesa}/share/glvnd/egl_vendor.d
+      '';
+      screenshots = pkgs.writeShellApplication {
+        name = "ghostty-screenshots";
+        runtimeInputs = renderInputs;
+        runtimeEnv = {
+          SHADER_DIR = "${shaders}";
+          CATALOG_FILE = "${./catalog.json}";
+          CAPTURE_SCRIPT = "${./tools/capture-terminal.py}";
+          GHOSTTY_BIN = "${pkgs.ghostty}/bin/ghostty";
+          XVFB_BIN = "${pkgs.xvfb}/bin/Xvfb";
+          MAGICK_BIN = "${pkgs.imagemagick}/bin/magick";
+          FONTCONFIG_FILE = "${fontConfig}";
+          FONTCONFIG_PATH = "${pkgs.fontconfig}/etc/fonts";
+          LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
+          EGL_VENDOR_DIR = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
+        };
+        text = ''
+          exec ${pkgs.python3}/bin/python3 ${./tools/screenshots.py} "$@"
+        '';
+      };
+      capture = name: recipes:
+        pkgs.runCommand "ghostty-capture-${name}" {
+          nativeBuildInputs = renderInputs;
+        } ''
+          ${renderEnv}
+          python3 ${./tools/screenshots.py} -j 2 --output "$out" ${lib.escapeShellArgs recipes}
+        '';
+      galleryIds =
+        [ "original" ]
+        ++ shaderIds
+        ++ map (stack: lib.concatStringsSep "+" stack.shaders) catalog.stacks;
+      captureBetterCRT = capture "bettercrt" [ "bettercrt" ];
+      gallery = capture "gallery" galleryIds;
       catalogCheck = pkgs.runCommand "catalog-check" {
         nativeBuildInputs = [ pkgs.python3 ];
       } ''
@@ -60,10 +117,17 @@
         python ${./tools/test-preview.py} ${./tools/preview.py} ${./catalog.json}
         touch "$out"
       '';
+      screenshotsCleanupCheck = pkgs.runCommand "screenshots-cleanup-check" {
+        nativeBuildInputs = renderInputs;
+      } ''
+        ${renderEnv}
+        python3 ${./tools/test-screenshots-cleanup.py} ${./tools/screenshots.py}
+        touch "$out"
+      '';
     in
     {
       packages.${system} = {
-        inherit shaders preview;
+        inherit shaders preview screenshots gallery;
         default = shaders;
       };
 
@@ -72,16 +136,23 @@
           type = "app";
           program = "${preview}/bin/ghostty-shader-preview";
         };
+        screenshots = {
+          type = "app";
+          program = "${screenshots}/bin/ghostty-screenshots";
+        };
         default = self.apps.${system}.preview;
       };
 
       checks.${system} = {
         catalog = catalogCheck;
         preview = previewCheck;
+        capture-bettercrt = captureBetterCRT;
+        screenshots-cleanup = screenshotsCleanupCheck;
       };
 
       devShells.${system}.default = pkgs.mkShell {
-        packages = [ preview pkgs.bash pkgs.coreutils pkgs.jq pkgs.python3 ];
+        packages = [ preview screenshots pkgs.bash pkgs.coreutils pkgs.jq pkgs.python3 ]
+          ++ renderInputs;
       };
     };
 }
