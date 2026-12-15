@@ -70,6 +70,24 @@ GitHub Actions also publishes the built site as a downloadable `dist` artifact.
 Every push to `main` deploys the same build to GitHub Pages. Set **Settings →
 Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
 
+### Binary cache
+
+The public `axiom-ghostty-shaders` Cachix cache can speed up builds. Accept the
+flake’s cache settings when prompted. If your Nix daemon ignores these settings,
+configure the cache in your system Nix settings; for NixOS:
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://axiom-ghostty-shaders.cachix.org" ];
+  extra-trusted-public-keys = [
+    "axiom-ghostty-shaders.cachix.org-1:LYWDWb52Q1iextRRU36olwvqjAnFQpYU5CAUZma4apI="
+  ];
+};
+```
+
+Maintainer instructions for configuring cache uploads are in
+[`CACHIX.md`](CACHIX.md).
+
 ## Contributing
 
 - Add shader source under `shaders/<category>/` with a unique filename, and update
