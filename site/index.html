@@ -9,31 +9,23 @@
     <script src="./app.js" defer></script>
   </head>
   <body>
-    <header class="masthead">
-      <a class="wordmark" href="./">Ghostty <span>Shaders</span></a>
-      <a class="quiet-link" href="./CREDITS.md">Credits &amp; licensing</a>
-    </header>
-
-    <main>
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <p id="collection-summary" class="eyebrow">Curated Ghostty shader collection</p>
-          <h1 id="page-title">A little more atmosphere.</h1>
-          <p class="lede">Real Ghostty captures, made for the space around your terminal text.</p>
-        </div>
-        <div class="theme-picker" role="group" aria-label="Capture theme">
-          <span class="control-label">Compare themes</span>
-          <div class="segmented">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="wordmark" href="./">Ghostty <span>Shaders</span></a>
+        <div class="topbar-actions">
+          <div class="theme-picker" role="group" aria-label="Capture theme">
             <button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="true">
-              Adventure <span>Dark</span>
+              Dark
             </button>
             <button type="button" class="theme-button" data-theme-choice="light" aria-pressed="false">
-              Tomorrow <span>Light</span>
+              Light
             </button>
           </div>
         </div>
-      </section>
+      </div>
+    </header>
 
+    <main>
       <section class="controls" aria-label="Find shaders">
         <label class="search-label" for="search">Search the collection</label>
         <div class="search-row">
@@ -77,7 +69,7 @@
             <span class="comparison-divider" aria-hidden="true"></span>
           </div>
           <label class="range-label" for="comparison-range">Reveal the selected capture</label>
-          <input id="comparison-range" type="range" min="0" max="100" value="50" aria-describedby="comparison-help">
+          <input id="comparison-range" type="range" min="0" max="100" value="100" aria-describedby="comparison-help">
           <p id="comparison-help" class="hint">Use the arrow keys, touch, or drag the handle.</p>
         </section>
 

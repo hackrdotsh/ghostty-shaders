@@ -170,7 +170,7 @@ function renderDetail() {
   after.alt = `${selected.title} terminal capture in the ${currentTheme} theme`;
   document.querySelector("#open-original").href = imagePath("original");
   document.querySelector("#open-full-size").href = imagePath(selected.id);
-  range.value = "50";
+  range.value = "100";
   updateComparison();
   updateCommands(selected);
 }
@@ -250,8 +250,6 @@ async function start() {
     }
     catalog = await response.json();
     items = makeItems(catalog);
-    document.querySelector("#collection-summary").textContent =
-      `${Object.keys(catalog.shaders).length} shaders · ${catalog.stacks.length} tested stacks`;
     setupControls();
     renderGallery();
     selectFromHash();
