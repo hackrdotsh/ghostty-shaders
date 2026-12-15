@@ -9,6 +9,9 @@ These shaders use Ghostty 1.4's theme colors. Each has a
 | `aperture.glsl` | Vertical RGB phosphor strips and shaded monitor glass |
 | `risograph.glsl` | Warm paper, halftone dots and a tiny red/cyan print offset |
 | `pocket.glsl` | Raised LCD lettering on teal or olive glass |
+| `vector-glass.glsl` | Mint storage-tube glow on dark themes, amber ink on light |
+| `tape-deck.glsl` | Analog color lag and a slowly rolling band of grain |
+| `low-bit.glsl` | Dithered 12-bit workstation colors |
 
 ### Stackable backgrounds
 
@@ -20,6 +23,8 @@ or `bettercrt` to the whole scene.
 ./shader.sh set night-watch afterglow
 ./shader.sh set survey bettercrt
 ./shader.sh set outrun aperture
+./shader.sh set silk vector-glass
+./shader.sh set late-shift low-bit
 ```
 
 Or use two `custom-shader` lines in the same order in your Ghostty config.
@@ -35,9 +40,14 @@ Or use two `custom-shader` lines in the same order in your Ghostty config.
 | `firefly.glsl` | Lantern bugs drift and pulse over cut-paper evergreens |
 | `outrun.glsl` | A perspective grid rolls toward a striped sunset |
 | `patchwork.glsl` | Static quilt of arcs, stripes and petals in theme colors |
+| `shoal.glsl` | Pixel fish and rising bubbles |
+| `silk.glsl` | Two ribbons of fine engraved lines twist past each other |
+| `late-shift.glsl` | Office windows and rooftop beacons light up beneath a passing plane |
+| `terrazzo.glsl` | Static isometric mosaic of three-tone blocks |
 
-Animated backgrounds default to `speed = 1.15`. Set it to `0.0` to freeze
-the scene or `1.0` for the original pace. Ghostty animates focused terminals by default. For a completely
+Animated backgrounds and Tape Deck default to `speed = 1.15`. Set it to `0.0`
+to freeze the scene or `1.0` for the original pace. Ghostty animates focused
+terminals by default. For a completely
 static stack, set `custom-shader-animation = false` to avoid continuous redraws.
 
 ## Installation
