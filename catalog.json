@@ -66,6 +66,12 @@
       "description": "Two moving ribbons of engraved lines.",
       "animated": true
     },
+    "snow-globe": {
+      "title": "Snow Globe",
+      "category": "backgrounds",
+      "description": "Snow drifts over a village of candlelit cottages and a Christmas tree.",
+      "animated": true
+    },
     "survey": {
       "title": "Survey",
       "category": "backgrounds",
@@ -118,6 +124,12 @@
       "title": "Cursor Sakura",
       "category": "cursors",
       "description": "Cherry blossoms unfurl along a branch and drift away.",
+      "animated": true
+    },
+    "cursor_santa": {
+      "title": "Cursor Santa",
+      "category": "cursors",
+      "description": "Two galloping reindeer pull Santa's sleigh across cursor jumps.",
       "animated": true
     },
     "cursor_score": {
@@ -182,6 +194,10 @@
     }
   },
   "stacks": [
+    {
+      "shaders": ["snow-globe", "cursor_santa"],
+      "description": "Christmas Eve. Jump the cursor a few lines to send Santa swooping over the snowy rooftops."
+    },
     {
       "shaders": ["night-watch", "afterglow"],
       "description": "A warm lighthouse beam and a soft halo. The scanlines bow slightly while the letters stay straight."
