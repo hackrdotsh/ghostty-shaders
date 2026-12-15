@@ -67,6 +67,8 @@ nix develop --command python3 -m http.server 8000 --bind 127.0.0.1 --directory r
 Open [localhost:8000](http://127.0.0.1:8000/). The build adds the catalog,
 captures, and shader downloads to the static files in [`site/`](site/).
 GitHub Actions also publishes the built site as a downloadable `dist` artifact.
+Every push to `main` deploys the same build to GitHub Pages. Set **Settings →
+Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
 
 ## Contributing
 
