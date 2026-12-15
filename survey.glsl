@@ -1,12 +1,14 @@
 // Pocket atlas: contour lines, heavier index contours and survey crosses.
 const float strength = 1.0;
+const float speed = 1.0; // Set to zero for the original static map.
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
     vec4 src = texture(iChannel0, fragCoord / iResolution.xy);
     vec2 p = fragCoord / 92.0;
-    float h = 3.0 * sin(p.x + 0.8 * cos(p.y))
-            + 2.0 * cos(p.y * 1.3 - 0.7 * sin(p.x))
+    float t = iTime * speed * 0.025;
+    float h = 3.0 * sin(p.x + 0.8 * cos(p.y + t))
+            + 2.0 * cos(p.y * 1.3 - 0.7 * sin(p.x - t * 0.6))
             + 0.7 * sin(2.1 * p.x + 1.8 * p.y);
     float width = max(fwidth(h), 0.001);
     float line = 1.0 - smoothstep(0.0, width, abs(h - round(h)));
