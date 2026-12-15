@@ -148,16 +148,18 @@ three rows in any direction. Adjust
 
 ## Regenerate previews
 
-On Linux with Nix, render screenshots in private Xvfb displays:
+On Linux with Nix, render screenshots and recordings in private Xvfb displays:
 
 ```sh
 nix run .#screenshots --                  # all captures into ./gallery
-nix run .#screenshots -- bettercrt survey+bettercrt -j 2 --output ./gallery
-nix build .#gallery                       # reproducible full gallery in the Nix store
+nix run .#screenshots -- cursor_blaze survey+bettercrt -j 2 --output ./gallery
+nix build .#gallery                       # full gallery in the Nix store
 ```
 
 Each capture uses a private Xvfb display, bundled fonts and software rendering.
 No desktop display, host Ghostty config or personal terminal content is used.
+Alongside the dark and light PNGs, FFmpeg records a three-second MP4 for each
+animated shader or stack. The cursor jumps from the prompt halfway through.
 
 ## Build the gallery
 
@@ -170,6 +172,9 @@ Open the [local gallery](http://127.0.0.1:8000/). Serve the built `result/` or
 `dist/`, not the source-only `site/` directory: the build adds the catalog,
 captures, WebP card thumbnails, ThumbHash placeholders, shader downloads and
 licenses alongside the HTML. `result` is a link into the Nix store.
+
+Open a card to see the recording loop and use **Pause** to inspect a frame.
+With reduced motion enabled, select **Play** to start the recording.
 
 Use **J**, **↓** or **→** for the next preview and **K**, **↑** or **←** for
 the previous one. Navigation wraps within the current search and category.

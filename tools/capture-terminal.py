@@ -44,17 +44,43 @@ lines += [
     f"└{rule}┘",
 ]
 
-sys.stdout.write("\r\n".join(lines))
-sys.stdout.flush()
+def screenshot(path):
+    subprocess.run(
+        [os.environ["MAGICK_BIN"], "import", "-window", "root", path],
+        check=True,
+        timeout=15,
+    )
+
+
+def jump():
+    print("\033[12;48H", end="", flush=True)
+    time.sleep(float(os.environ["TRAIL_DELAY"]))
+    screenshot(shot)
+
+
+shot = Path(os.environ["SHOT"])
+mode = os.environ["CAPTURE_MODE"]
+print("\r\n".join(lines) + "\033[19;4H", end="", flush=True)
 time.sleep(0.8)
-sys.stdout.write("\033[19;4H")
-sys.stdout.flush()
-time.sleep(0.04)
-sys.stdout.write("\033[12;48H")
-sys.stdout.flush()
-time.sleep(float(os.environ["TRAIL_DELAY"]))
-subprocess.run(
-    [os.environ["MAGICK_BIN"], "import", "-window", "root", os.environ["SHOT"]],
-    check=True,
-    timeout=15,
-)
+if mode == "video":
+    duration = 3
+    recording = shot.with_suffix(".tmp.mp4")
+    with subprocess.Popen([
+        "ffmpeg", "-nostdin", "-loglevel", "error",
+        "-f", "x11grab", "-draw_mouse", "0", "-video_size", os.environ["RESOLUTION"],
+        "-framerate", "30", "-i", os.environ["DISPLAY"], "-t", str(duration),
+        "-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "17",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", recording,
+    ]) as recorder:
+        try:
+            time.sleep(duration / 2)
+            jump()
+            if recorder.wait(timeout=15) == 0:
+                recording.rename(shot.with_suffix(".mp4"))
+        finally:
+            if recorder.poll() is None:
+                recorder.kill()
+else:
+    if mode == "original":
+        screenshot(shot.with_name("start.png"))
+    jump()

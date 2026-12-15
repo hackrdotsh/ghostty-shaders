@@ -95,7 +95,7 @@ def stop_xvfb(server):
         server.wait()
 
 
-def render(recipe, names, shader_dir, output):
+def render(recipe, names, animated, shader_dir, output):
     output.mkdir(parents=True, exist_ok=True)
     shader_paths = [shader_dir / f"{name}.glsl" for name in names]
     delay = next((CURSOR_DELAYS[name] for name in names if name in CURSOR_DELAYS), "0.045")
@@ -105,6 +105,8 @@ def render(recipe, names, shader_dir, output):
         server, display = start_xvfb()
         try:
             env = environment(tmp, display)
+            env["CAPTURE_MODE"] = "video" if animated else "original" if not names else "still"
+            env["RESOLUTION"] = RESOLUTION
             for output_theme, theme in THEMES.items():
                 shot = tmp / f"{output_theme}.png"
                 env["SHOT"] = str(shot)
@@ -171,6 +173,10 @@ def render(recipe, names, shader_dir, output):
                 target = output / output_theme / f"{recipe}.png"
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(shot, target)
+                if animated:
+                    shutil.copyfile(shot.with_suffix(".mp4"), target.with_suffix(".mp4"))
+                elif not names:
+                    shutil.copyfile(tmp / "start.png", target.with_name("original-start.png"))
         finally:
             stop_xvfb(server)
     print(recipe, flush=True)
@@ -178,7 +184,7 @@ def render(recipe, names, shader_dir, output):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Capture Ghostty shaders headlessly into separate dark and light PNGs."
+        description="Capture dark and light PNGs and MP4 loops for animated Ghostty shaders."
     )
     parser.add_argument("recipes", nargs="*", help="shader IDs or ordered + joined stack IDs")
     parser.add_argument(
@@ -214,10 +220,10 @@ def main():
     output = Path(args.output).expanduser().resolve()
     errors = []
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        jobs = [
-            pool.submit(render, recipe, shaders[recipe], shader_dir, output)
-            for recipe in requested
-        ]
+        jobs = []
+        for recipe, names in shaders.items():
+            animated = any(shader_metadata[name]["animated"] for name in names)
+            jobs.append(pool.submit(render, recipe, names, animated, shader_dir, output))
         for job in as_completed(jobs):
             try:
                 job.result()

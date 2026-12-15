@@ -348,6 +348,7 @@ input::placeholder {
   border-radius: 16px;
 }
 
+#playback,
 #back-to-gallery {
   padding: 8px 13px;
   font-size: 0.85rem;
@@ -412,6 +413,15 @@ input::placeholder {
 .comparison-image {
   position: absolute;
   inset: 0;
+}
+
+.comparison-image video,
+.comparison-image img + img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
 }
 
 .comparison-overlay {

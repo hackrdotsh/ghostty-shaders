@@ -55,6 +55,7 @@
         pkgs.bash
         pkgs.coreutils
         pkgs.xvfb
+        pkgs.ffmpeg-full # x11grab
         pkgs.imagemagick
         pkgs.mesa
         pkgs.fontconfig

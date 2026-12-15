@@ -7,11 +7,14 @@ const emptyState = document.querySelector("#empty-state");
 const resultsCount = document.querySelector("#results-count");
 const detail = document.querySelector("#detail");
 const range = document.querySelector("#comparison-range");
+const playback = document.querySelector("#playback");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let catalog;
 let items = [];
 let currentTheme = "dark";
 let currentFilter = "all";
 let selected = null;
+let stopRecording = null;
 
 const categoryNames = {
   backgrounds: "Background",
@@ -163,6 +166,7 @@ function updateCommands(item) {
 
 function renderDetail() {
   if (!selected) {
+    stopRecording?.();
     detail.hidden = true;
     return;
   }
@@ -186,13 +190,78 @@ function renderDetail() {
 }
 
 function updateCaptures() {
+  stopRecording?.();
   const before = document.querySelector("#comparison-original");
   const after = document.querySelector("#comparison-shader");
   setCapture(before, "original", `Unshaded terminal capture in the ${currentTheme} theme`);
   setCapture(after, selected.id, `${selected.title} terminal capture in the ${currentTheme} theme`);
   const stage = document.querySelector("#comparison-stage");
-  stage.href = imagePath(selected.id);
-  stage.setAttribute("aria-label", `Open full-size ${selected.title} screenshot in a new tab`);
+  function linkTo(src, kind) {
+    stage.href = src;
+    stage.setAttribute("aria-label", `Open full-size ${selected.title} ${kind} in a new tab`);
+  }
+  linkTo(imagePath(selected.id), "screenshot");
+  if (!selected.animated) return;
+
+  // The unshaded side only changes once, so two stills can follow the video clock.
+  const start = new Image();
+  start.src = imagePath("original-start");
+  start.alt = "";
+  start.hidden = true;
+  before.append(start);
+
+  const video = document.createElement("video");
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "none";
+  video.hidden = true;
+  video.src = `./gallery/${currentTheme}/${selected.id}.mp4`;
+  after.append(video);
+  playback.hidden = false;
+  playback.textContent = "Play";
+  function syncCursor() {
+    if (!video.isConnected) return;
+    start.hidden = video.hidden || video.currentTime >= video.duration / 2;
+  }
+  function onFrame() {
+    if (!video.isConnected) return;
+    syncCursor();
+    video.requestVideoFrameCallback(onFrame);
+  }
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(onFrame);
+  else video.ontimeupdate = syncCursor;
+  video.onplaying = () => {
+    if (!video.isConnected) return;
+    video.hidden = false;
+    playback.textContent = "Pause";
+    syncCursor();
+    linkTo(video.src, "recording");
+  };
+  video.onpause = () => {
+    if (video.isConnected) playback.textContent = "Play";
+  };
+  stopRecording = () => {
+    video.pause();
+    video.remove();
+    video.removeAttribute("src");
+    video.load();
+    start.remove();
+    playback.hidden = true;
+    playback.onclick = null;
+    stopRecording = null;
+  };
+  video.onerror = () => {
+    if (!video.isConnected) return;
+    stopRecording();
+    linkTo(imagePath(selected.id), "screenshot");
+  };
+  function play() {
+    // Autoplay may be blocked; leave the screenshot and manual play button available.
+    video.play().catch(() => {});
+  }
+  playback.onclick = () => video.paused ? play() : video.pause();
+  if (!reducedMotion.matches) play();
 }
 
 function selectFromHash() {
